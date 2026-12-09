@@ -1,0 +1,491 @@
+{
+ "site": "Demo Lab",
+ "labsight_version": "1.6.0",
+ "generated": 1796804786,
+ "sources": {
+  "github": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
+  "homeassistant": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
+  "pbs": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
+  "portainer": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
+  "portainer_updates": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
+  "proxmox": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
+  "pve_updates": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
+  "services": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
+  "unifi": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
+  "websites": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  }
+ },
+ "alerts": [],
+ "updates": [
+  {
+   "source": "proxmox",
+   "name": "Node pve1",
+   "detail": "3 packages incl. pve-manager, proxmox-kernel-7.0",
+   "help": "Run rolling-update on a node (Proxmox runbook, section 10)"
+  },
+  {
+   "source": "proxmox",
+   "name": "Node pve2",
+   "detail": "3 packages incl. pve-manager, proxmox-kernel-7.0",
+   "help": "Run rolling-update on a node (Proxmox runbook, section 10)"
+  },
+  {
+   "source": "proxmox",
+   "name": "Node pve3",
+   "detail": "3 packages incl. pve-manager, proxmox-kernel-7.0",
+   "help": "Run rolling-update on a node (Proxmox runbook, section 10)"
+  },
+  {
+   "source": "unifi",
+   "name": "PoE Switch",
+   "current": "7.6.11",
+   "detail": "USW Pro XG 10 PoE",
+   "help": "UniFi \u2192 Devices \u2192 select device \u2192 Update (or enable auto-update)"
+  },
+  {
+   "source": "portainer",
+   "name": "Portainer on docker-host",
+   "current": "2.45.4",
+   "latest": "2.46.0",
+   "help": "Update Runbook, section 2 (Portainer)"
+  },
+  {
+   "source": "docker",
+   "name": "jellyfin",
+   "detail": "jellyfin/jellyfin:latest on docker-host \u00b7 stack jellyfin",
+   "help": "Portainer \u2192 Stacks \u2192 stack \u2192 Update the stack \u2192 Re-pull image"
+  },
+  {
+   "source": "homeassistant",
+   "name": "Home Assistant Core",
+   "current": "2026.12.0",
+   "latest": "2026.12.1",
+   "help": "Home Assistant \u2192 Settings \u2192 Updates"
+  },
+  {
+   "source": "github",
+   "name": "labsight",
+   "detail": "#12 Bump uvicorn from 0.55.0 to 0.56.0",
+   "help": "Review and merge the pull request"
+  }
+ ],
+ "compute": {
+  "cluster": {
+   "name": "homelab",
+   "quorate": true
+  },
+  "nodes": [
+   {
+    "name": "pve1",
+    "status": "online",
+    "cpu_pct": 18,
+    "mem_pct": 45,
+    "uptime_hours": 96
+   },
+   {
+    "name": "pve2",
+    "status": "online",
+    "cpu_pct": 31,
+    "mem_pct": 49,
+    "uptime_hours": 120
+   },
+   {
+    "name": "pve3",
+    "status": "online",
+    "cpu_pct": 43,
+    "mem_pct": 39,
+    "uptime_hours": 144
+   }
+  ],
+  "guests": [
+   {
+    "id": 100,
+    "name": "docker-host",
+    "type": "VM",
+    "status": "running",
+    "node": "pve1",
+    "ha": "started"
+   },
+   {
+    "id": 200,
+    "name": "home-assistant",
+    "type": "VM",
+    "status": "running",
+    "node": "pve3",
+    "ha": "started"
+   },
+   {
+    "id": 400,
+    "name": "web-host",
+    "type": "VM",
+    "status": "running",
+    "node": "pve2",
+    "ha": "started"
+   },
+   {
+    "id": 500,
+    "name": "backup-server",
+    "type": "VM",
+    "status": "running",
+    "node": "pve3",
+    "ha": "started"
+   },
+   {
+    "id": 103,
+    "name": "cloudflared",
+    "type": "CT",
+    "status": "running",
+    "node": "pve2",
+    "ha": "started"
+   },
+   {
+    "id": 104,
+    "name": "monitoring",
+    "type": "CT",
+    "status": "running",
+    "node": "pve2",
+    "ha": "started"
+   },
+   {
+    "id": 106,
+    "name": "remote-gateway",
+    "type": "CT",
+    "status": "running",
+    "node": "pve2",
+    "ha": "started"
+   },
+   {
+    "id": 107,
+    "name": "metrics-hub",
+    "type": "CT",
+    "status": "running",
+    "node": "pve3",
+    "ha": "started"
+   }
+  ],
+  "storage": [
+   {
+    "name": "tank",
+    "node": "pve1",
+    "used_pct": 17
+   },
+   {
+    "name": "tank",
+    "node": "pve2",
+    "used_pct": 22
+   },
+   {
+    "name": "tank",
+    "node": "pve3",
+    "used_pct": 27
+   },
+   {
+    "name": "nas-backups",
+    "node": "pve1",
+    "used_pct": 10
+   }
+  ],
+  "replication_failing": []
+ },
+ "backups": {
+  "datastores": [
+   {
+    "name": "nas",
+    "used_pct": 24
+   }
+  ],
+  "guests": [
+   {
+    "guest": "vm/100",
+    "comment": null,
+    "last_backup_hours_ago": 6.6,
+    "snapshots": 9
+   },
+   {
+    "guest": "vm/200",
+    "comment": null,
+    "last_backup_hours_ago": 6.3,
+    "snapshots": 9
+   },
+   {
+    "guest": "vm/400",
+    "comment": null,
+    "last_backup_hours_ago": 7.9,
+    "snapshots": 9
+   },
+   {
+    "guest": "ct/103",
+    "comment": null,
+    "last_backup_hours_ago": 6.4,
+    "snapshots": 9
+   },
+   {
+    "guest": "ct/104",
+    "comment": null,
+    "last_backup_hours_ago": 8.3,
+    "snapshots": 9
+   },
+   {
+    "guest": "ct/106",
+    "comment": null,
+    "last_backup_hours_ago": 7.6,
+    "snapshots": 9
+   },
+   {
+    "guest": "ct/107",
+    "comment": null,
+    "last_backup_hours_ago": 6.2,
+    "snapshots": 9
+   }
+  ]
+ },
+ "containers": [
+  {
+   "host": "docker-host",
+   "running": 8,
+   "total": 8,
+   "containers": [
+    {
+     "name": "immich_server",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "immich"
+    },
+    {
+     "name": "immich_machine_learning",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "immich"
+    },
+    {
+     "name": "immich_postgres",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "immich"
+    },
+    {
+     "name": "immich_redis",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "immich"
+    },
+    {
+     "name": "jellyfin",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "jellyfin"
+    },
+    {
+     "name": "labsight",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "labsight"
+    },
+    {
+     "name": "caddy",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "dashboard"
+    },
+    {
+     "name": "portainer",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": null
+    }
+   ]
+  },
+  {
+   "host": "web-host",
+   "running": 1,
+   "total": 2,
+   "containers": [
+    {
+     "name": "portainer",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": null
+    },
+    {
+     "name": "test-nginx",
+     "state": "exited",
+     "status": "Exited (0) 3 hours ago",
+     "stack": "sandbox"
+    }
+   ]
+  }
+ ],
+ "network": {
+  "devices": [
+   {
+    "name": "Gateway",
+    "model": "UDM SE",
+    "state": "ONLINE",
+    "firmware": "7.6.11",
+    "update_available": false,
+    "clients": 0
+   },
+   {
+    "name": "Core Switch",
+    "model": "USW Aggregation",
+    "state": "ONLINE",
+    "firmware": "7.6.11",
+    "update_available": false,
+    "clients": 0
+   },
+   {
+    "name": "PoE Switch",
+    "model": "USW Pro XG 10 PoE",
+    "state": "ONLINE",
+    "firmware": "7.6.11",
+    "update_available": true,
+    "clients": 6
+   },
+   {
+    "name": "AP Upstairs",
+    "model": "U7 Pro",
+    "state": "ONLINE",
+    "firmware": "7.6.11",
+    "update_available": false,
+    "clients": 11
+   },
+   {
+    "name": "AP Downstairs",
+    "model": "U7 Pro",
+    "state": "ONLINE",
+    "firmware": "7.6.11",
+    "update_available": false,
+    "clients": 9
+   }
+  ],
+  "clients": 20
+ },
+ "home_assistant": {
+  "version": "2026.12.0",
+  "entities": 412,
+  "unavailable": 2,
+  "updates": 1
+ },
+ "services": [
+  {
+   "name": "Proxmox",
+   "group": "Infrastructure",
+   "state": "up",
+   "response_ms": 12
+  },
+  {
+   "name": "Backup Server",
+   "group": "Infrastructure",
+   "state": "up",
+   "response_ms": 36
+  },
+  {
+   "name": "UniFi",
+   "group": "Infrastructure",
+   "state": "up",
+   "response_ms": 13
+  },
+  {
+   "name": "Portainer",
+   "group": "Infrastructure",
+   "state": "up",
+   "response_ms": 37
+  },
+  {
+   "name": "Home Assistant",
+   "group": "Home",
+   "state": "up",
+   "response_ms": 39
+  },
+  {
+   "name": "Immich",
+   "group": "Media",
+   "state": "up",
+   "response_ms": 14
+  },
+  {
+   "name": "Jellyfin",
+   "group": "Media",
+   "state": "up",
+   "response_ms": 29
+  },
+  {
+   "name": "Beszel",
+   "group": "Monitoring",
+   "state": "up",
+   "response_ms": 35
+  },
+  {
+   "name": "Guacamole",
+   "group": "Access",
+   "state": "up",
+   "response_ms": 17
+  }
+ ],
+ "github": [
+  {
+   "repo": "example/labsight",
+   "ci": "success",
+   "open_prs": 1,
+   "dependabot_alerts": 0,
+   "release": "v1.1.0"
+  },
+  {
+   "repo": "example/proxmox-rolling-update",
+   "ci": "success",
+   "open_prs": 0,
+   "dependabot_alerts": 0,
+   "release": null
+  }
+ ],
+ "websites": [
+  {
+   "name": "example.com",
+   "state": "up",
+   "http_code": 200,
+   "response_ms": 103,
+   "cert_days_left": 71,
+   "missing_headers": [],
+   "ci": "success"
+  }
+ ]
+}

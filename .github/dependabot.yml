@@ -1,0 +1,19 @@
+# Weekly update PRs for Python packages, the Docker base image, compose images and Actions.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /
+    schedule: { interval: weekly, day: saturday }
+    groups:
+      python-deps:
+        patterns: ["*"]
+    open-pull-requests-limit: 5
+  - package-ecosystem: docker
+    directory: /
+    schedule: { interval: weekly, day: saturday }
+  - package-ecosystem: docker-compose
+    directory: /
+    schedule: { interval: weekly, day: saturday }
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: weekly, day: saturday }

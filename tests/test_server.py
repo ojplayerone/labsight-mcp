@@ -1,0 +1,131 @@
+"""Tools against a recorded Labsight demo summary, plus the Labsight client's error handling."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import httpx
+import pytest
+from mcp import Client
+
+from labsight_mcp.client import LabsightClient, LabsightError
+from labsight_mcp.server import MAX_STR, build_server
+
+SUMMARY = json.loads((Path(__file__).parent / "summary.json").read_text())
+TOKEN = "k" * 40
+EXPECTED_TOOLS = {
+    "lab_overview",
+    "list_alerts",
+    "compute_status",
+    "backup_status",
+    "container_status",
+    "network_status",
+    "website_status",
+    "pending_updates",
+    "service_status",
+    "github_status",
+}
+
+
+def labsight(status: int = 200, body: object = SUMMARY, seen: list | None = None) -> LabsightClient:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if seen is not None:
+            seen.append(request)
+        return httpx.Response(status, json=body)
+
+    return LabsightClient("http://dashboard:8000", TOKEN, transport=httpx.MockTransport(handler))
+
+
+async def call(server, tool: str, **args) -> dict:
+    async with Client(server) as c:
+        res = await c.call_tool(tool, args)
+        assert not res.is_error, res
+        return res.structured_content
+
+
+async def test_tools_are_all_read_only():
+    async with Client(build_server(labsight())) as c:
+        tools = (await c.list_tools()).tools
+    assert {t.name for t in tools} == EXPECTED_TOOLS
+    for t in tools:
+        assert t.annotations.read_only_hint is True, t.name
+        assert t.annotations.destructive_hint is False, t.name
+
+
+async def test_overview():
+    out = await call(build_server(labsight()), "lab_overview")
+    assert out["verdict"] in ("healthy", "warning", "critical")
+    assert out["cluster"]["nodes"] == len(SUMMARY["compute"]["nodes"])
+    assert out["containers"]["total"] == sum(h["total"] for h in SUMMARY["containers"])
+    assert "as_of_seconds_ago" in out
+
+
+async def test_alert_filter():
+    out = await call(build_server(labsight()), "list_alerts", level="warning")
+    assert all(a["level"] == "warning" for a in out["alerts"])
+    assert out["count"] == sum(1 for a in SUMMARY["alerts"] if a["level"] == "warning")
+
+
+async def test_backup_filter():
+    srv = build_server(labsight())
+    everything = await call(srv, "backup_status")
+    old = await call(srv, "backup_status", older_than_hours=1000000)
+    assert everything["guests"] and old["guests"] == []
+
+
+async def test_container_problems_only():
+    out = await call(build_server(labsight()), "container_status", only_problems=True)
+    for host in out["hosts"]:
+        assert all(c["state"] != "running" or "unhealthy" in str(c["status"]) for c in host["containers"])
+
+
+async def test_every_tool_runs():
+    srv = build_server(labsight())
+    for name in EXPECTED_TOOLS:
+        await call(srv, name)
+
+
+async def test_missing_section_is_explained():
+    out = await call(build_server(labsight(body={"site": "x", "alerts": [], "updates": []})), "compute_status")
+    assert "not connected" in out["compute"]
+
+
+async def test_long_values_are_capped():
+    body = {**SUMMARY, "alerts": [{"level": "info", "source": "x", "text": "A" * 5000}]}
+    out = await call(build_server(labsight(body=body)), "list_alerts")
+    assert len(out["alerts"][0]["text"]) <= MAX_STR + 1
+
+
+async def test_token_is_sent_and_response_cached():
+    seen: list[httpx.Request] = []
+    client = labsight(seen=seen)
+    await client.summary()
+    await client.summary()
+    assert len(seen) == 1
+    assert seen[0].headers["authorization"] == f"Bearer {TOKEN}"
+    assert seen[0].url.path == "/api/v1/summary"
+
+
+@pytest.mark.parametrize(("status", "hint"), [(401, "token"), (403, "api.from"), (404, "1.6.0"), (500, "HTTP 500")])
+async def test_labsight_errors_are_short_and_safe(status, hint):
+    with pytest.raises(LabsightError) as err:
+        await labsight(status=status, body={"secret": TOKEN}).summary()
+    assert hint in str(err.value)
+    assert TOKEN not in str(err.value)
+
+
+async def test_tool_error_does_not_leak_token():
+    async with Client(build_server(labsight(status=401))) as c:
+        res = await c.call_tool("lab_overview", {})
+    assert res.is_error
+    text = json.dumps(res.model_dump(mode="json"))
+    assert "refused the API token" in text  # a useful hint reaches the assistant
+    assert TOKEN not in text
+
+
+def test_client_refuses_weak_config():
+    with pytest.raises(ValueError):
+        LabsightClient("", TOKEN)
+    with pytest.raises(ValueError):
+        LabsightClient("http://x", "short")

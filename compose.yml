@@ -1,0 +1,52 @@
+name: labsight-mcp
+
+# Runs next to Labsight on the same Docker host:
+#   mcp    reads Labsight's read-only API over Labsight's private Docker network (no published port)
+#   caddy  HTTPS on 8444 for LAN/VPN clients and an optional tunnel; it proxies /mcp and nothing else
+services:
+  mcp:
+    image: ghcr.io/ojplayerone/labsight-mcp:${MCP_VERSION:-latest}
+    build: .
+    restart: unless-stopped
+    env_file: .env                      # LABSIGHT_API_TOKEN, MCP_TOKEN (chmod 600, never in git)
+    environment:
+      LABSIGHT_URL: ${LABSIGHT_URL:-http://dashboard:8000}
+      MCP_ALLOWED_HOSTS: ${MCP_HOST:?set MCP_HOST in .env}:8444
+      MCP_LISTEN: 0.0.0.0:8765
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [labsight, edge]
+    # No "ports:" on purpose: only the Caddy below can reach it.
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      mcp:
+        condition: service_healthy
+    ports:
+      - "8444:8444"                     # HTTPS only
+    environment:
+      MCP_HOST: ${MCP_HOST}
+      MCP_ALLOWED_NETS: ${MCP_ALLOWED_NETS:-private_ranges}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data                # local CA + certificate
+      - caddy_config:/config
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: ["no-new-privileges:true"]
+    networks: [edge]
+
+networks:
+  labsight:
+    external: true
+    name: ${LABSIGHT_NETWORK:-labsight_dash}   # Labsight's network: docker network ls | grep dash
+  edge: {}
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}

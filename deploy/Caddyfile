@@ -1,0 +1,30 @@
+{
+	admin off
+	default_sni {$MCP_HOST}
+}
+
+https://{$MCP_HOST}:8444 {
+	# Certificate from Caddy's own local CA (trust its root on LAN clients, or let a tunnel verify it).
+	tls internal
+
+	# Only LAN / VPN addresses, plus a tunnel connector running on the LAN.
+	@outside not remote_ip {$MCP_ALLOWED_NETS}
+	respond @outside 403
+
+	request_body {
+		max_size 64KB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		-Server
+	}
+
+	# The MCP endpoint and nothing else.
+	handle /mcp {
+		reverse_proxy mcp:8765
+	}
+	handle {
+		respond 404
+	}
+}
