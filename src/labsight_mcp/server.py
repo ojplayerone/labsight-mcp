@@ -6,7 +6,9 @@ so the worst a confused or manipulated assistant can do is read the summary.
 
 from __future__ import annotations
 
+import functools
 import time
+from collections.abc import Awaitable, Callable
 from typing import Any, Literal
 
 from mcp.server.mcpserver import MCPServer
@@ -14,6 +16,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from . import __version__
+from .audit import Audit
 from .client import LabsightClient, LabsightError
 
 INSTRUCTIONS = """\
@@ -47,7 +50,8 @@ def _clean(value: Any, depth: int = 0) -> Any:
     return value
 
 
-def build_server(client: LabsightClient) -> MCPServer:
+def build_server(client: LabsightClient, audit: Audit | None = None) -> MCPServer:
+    audit = audit or Audit()
     mcp = MCPServer(
         name="labsight",
         title="Labsight",
@@ -55,6 +59,22 @@ def build_server(client: LabsightClient) -> MCPServer:
         instructions=INSTRUCTIONS,
         website_url="https://github.com/ojplayerone/labsight-mcp",
     )
+
+    def tracked(fn: Callable[..., Awaitable[dict[str, Any]]]) -> Callable[..., Awaitable[dict[str, Any]]]:
+        """Record the call (tool name, ok/error, duration) in the audit trail. Never the arguments or result."""
+
+        @functools.wraps(fn)
+        async def wrapper(*args: Any, **kwargs: Any) -> dict[str, Any]:
+            t0 = time.monotonic()
+            ok = False
+            try:
+                result = await fn(*args, **kwargs)
+                ok = True
+                return result
+            finally:
+                audit.call(fn.__name__, ok, (time.monotonic() - t0) * 1000)
+
+        return wrapper
 
     async def summary() -> dict[str, Any]:
         try:
@@ -69,6 +89,7 @@ def build_server(client: LabsightClient) -> MCPServer:
         return _clean(body)
 
     @mcp.tool(annotations=READ_ONLY)
+    @tracked
     async def lab_overview() -> dict[str, Any]:
         """Health at a glance: verdict, alert counts, cluster, guests, backups, containers, websites,
         pending updates and any data source that can't be reached. Call this first."""
@@ -115,6 +136,7 @@ def build_server(client: LabsightClient) -> MCPServer:
         return stamp(s, body)
 
     @mcp.tool(annotations=READ_ONLY)
+    @tracked
     async def list_alerts(level: Literal["all", "critical", "warning", "info"] = "all") -> dict[str, Any]:
         """Current alerts from every source, most severe first. Optionally only one level."""
         s = await summary()
@@ -122,6 +144,7 @@ def build_server(client: LabsightClient) -> MCPServer:
         return stamp(s, {"level": level, "count": len(alerts), "alerts": alerts})
 
     @mcp.tool(annotations=READ_ONLY)
+    @tracked
     async def compute_status() -> dict[str, Any]:
         """Proxmox cluster: quorum, nodes (CPU, memory, uptime), VMs and containers with their
         node and HA state, storage use and failing replication jobs."""
@@ -129,6 +152,7 @@ def build_server(client: LabsightClient) -> MCPServer:
         return stamp(s, {"compute": s.get("compute") or "Proxmox is not connected to Labsight"})
 
     @mcp.tool(annotations=READ_ONLY)
+    @tracked
     async def backup_status(older_than_hours: float | None = None) -> dict[str, Any]:
         """Proxmox Backup Server: datastore use and, per guest, hours since the last backup.
         Set older_than_hours to list only guests whose last backup is older than that."""
@@ -142,6 +166,7 @@ def build_server(client: LabsightClient) -> MCPServer:
         return stamp(s, {"datastores": b.get("datastores"), "guests": guests})
 
     @mcp.tool(annotations=READ_ONLY)
+    @tracked
     async def container_status(only_problems: bool = False) -> dict[str, Any]:
         """Docker containers per host (from Portainer): state, status and stack.
         Set only_problems to list just containers that aren't running or are unhealthy."""
@@ -164,12 +189,14 @@ def build_server(client: LabsightClient) -> MCPServer:
         return stamp(s, {"hosts": hosts})
 
     @mcp.tool(annotations=READ_ONLY)
+    @tracked
     async def network_status() -> dict[str, Any]:
         """UniFi devices: state, model, firmware, whether a firmware update is waiting, and client counts."""
         s = await summary()
         return stamp(s, {"network": s.get("network") or "UniFi is not connected to Labsight"})
 
     @mcp.tool(annotations=READ_ONLY)
+    @tracked
     async def website_status() -> dict[str, Any]:
         """Public websites: up/down, HTTP code, response time, TLS certificate days left,
         missing security headers and CI result."""
@@ -177,6 +204,7 @@ def build_server(client: LabsightClient) -> MCPServer:
         return stamp(s, {"websites": s.get("websites") or "No websites are set up in Labsight"})
 
     @mcp.tool(annotations=READ_ONLY)
+    @tracked
     async def pending_updates() -> dict[str, Any]:
         """Updates waiting across the lab (Proxmox, PBS, UniFi, Portainer, Docker images,
         Home Assistant, Dependabot PRs), each with a hint on how to apply it."""
@@ -185,6 +213,7 @@ def build_server(client: LabsightClient) -> MCPServer:
         return stamp(s, {"count": len(ups), "updates": ups})
 
     @mcp.tool(annotations=READ_ONLY)
+    @tracked
     async def service_status() -> dict[str, Any]:
         """Self-hosted services checked by Labsight (up/down, response time), plus Home Assistant
         health (version, unavailable entities, updates)."""
@@ -192,6 +221,7 @@ def build_server(client: LabsightClient) -> MCPServer:
         return stamp(s, {"services": s.get("services") or [], "home_assistant": s.get("home_assistant")})
 
     @mcp.tool(annotations=READ_ONLY)
+    @tracked
     async def github_status() -> dict[str, Any]:
         """GitHub repositories watched by Labsight: CI result, open PRs, Dependabot alerts, latest release."""
         s = await summary()

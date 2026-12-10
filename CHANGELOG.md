@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-10
+
+### Added
+- **Audit trail** in memory: each tool call's time, tool name, ok/error and duration (never arguments or results), the last 200 calls and 14 days of daily counts, and failed token attempts.
+- `GET /stats` for Labsight's MCP page (Labsight 1.8+). Off unless `MCP_STATS_TOKEN` is set; needs that token (32+ characters, must differ from `MCP_TOKEN`); not proxied by Caddy, so only reachable on the Docker networks.
+
 ## [0.1.0] - 2026-12-09
 
 ### Added

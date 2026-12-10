@@ -98,3 +98,54 @@ async def test_browser_origin_refused():
     async with mcp_http() as client:
         r = await client.post("/mcp", json=INIT, headers={**GOOD, "Origin": "https://evil.example"})
         assert r.status_code in (400, 403)
+
+
+STATS_TOKEN = "s" * 40
+
+
+@contextlib.asynccontextmanager
+async def mcp_http_stats(stats_token: str = STATS_TOKEN):
+    from labsight_mcp.audit import Audit
+
+    audit = Audit()
+    server = build_server(labsight(), audit)
+    app = build_app(server, MCP_TOKEN, ["mcp.test"], audit, stats_token)
+    async with server.session_manager.run():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://mcp.test") as c:
+            yield c
+
+
+async def test_stats_off_without_token():
+    async with mcp_http_stats(stats_token="") as client:
+        assert (await client.get("/stats", headers={"Authorization": f"Bearer {MCP_TOKEN}"})).status_code == 404
+
+
+async def test_stats_needs_its_own_token_and_records_calls():
+    async with mcp_http_stats() as client:
+        # The MCP token does not open /stats, and the stats token does not open /mcp.
+        assert (await client.get("/stats", headers={"Authorization": f"Bearer {MCP_TOKEN}"})).status_code == 401
+        r = await client.post("/mcp", json=INIT, headers={**GOOD, "Authorization": f"Bearer {STATS_TOKEN}"})
+        assert r.status_code == 401
+        await client.post("/mcp", json=INIT, headers=GOOD)
+        call = {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {"name": "backup_status", "arguments": {"older_than_hours": 1}},
+        }
+        await client.post("/mcp", json=call, headers=GOOD)
+        r = await client.get("/stats", headers={"Authorization": f"Bearer {STATS_TOKEN}"})
+        assert r.status_code == 200
+        s = r.json()
+        assert s["version"] and s["calls_total"] == 1 and s["per_tool"] == {"backup_status": 1}
+        assert s["recent"][0]["tool"] == "backup_status" and s["recent"][0]["ok"] is True
+        assert "older_than_hours" not in r.text  # arguments are never recorded
+        assert s["auth_failures"]["total"] == 2 and s["auth_failures"]["last_hour"] == 2
+        assert (await client.post("/stats", headers={"Authorization": f"Bearer {STATS_TOKEN}"})).status_code == 405
+
+
+def test_stats_token_must_differ():
+    with pytest.raises(ValueError):
+        build_app(build_server(labsight()), MCP_TOKEN, ["x"], None, MCP_TOKEN)
+    with pytest.raises(ValueError):
+        build_app(build_server(labsight()), MCP_TOKEN, ["x"], None, "short")

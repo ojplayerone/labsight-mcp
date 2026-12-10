@@ -129,3 +129,23 @@ def test_client_refuses_weak_config():
         LabsightClient("", TOKEN)
     with pytest.raises(ValueError):
         LabsightClient("http://x", "short")
+
+
+async def test_failed_tool_calls_are_audited():
+    from labsight_mcp.audit import Audit
+
+    audit = Audit()
+    server = build_server(labsight(status=500), audit)
+    async with Client(server) as c:
+        res = await c.call_tool("lab_overview", {})
+    assert res.is_error
+    s = audit.stats("t")
+    assert s["calls_total"] == 1 and s["errors_total"] == 1 and s["recent"][0]["ok"] is False
+
+
+async def test_tool_schemas_survive_tracking():
+    server = build_server(labsight())
+    tools = {t.name: t for t in await server.list_tools()}
+    assert len(tools) == 10
+    assert "older_than_hours" in tools["backup_status"].input_schema["properties"]
+    assert tools["list_alerts"].input_schema["properties"]["level"]["enum"] == ["all", "critical", "warning", "info"]

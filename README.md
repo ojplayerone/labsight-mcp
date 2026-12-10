@@ -47,6 +47,7 @@ Designed for one rule: **an AI assistant should be able to look, never touch, an
 | DNS rebinding / a malicious web page calling the server from your browser | `Host` must match `MCP_ALLOWED_HOSTS` (421 otherwise) and any browser `Origin` is refused (403). |
 | Container hardening | Non-root (uid 10001), read-only filesystem, all capabilities dropped, `no-new-privileges`, no published port (only the sidecar Caddy can reach it), 64 KB request limit. |
 | Supply chain | Pinned MCP SDK, Dependabot, CodeQL, gitleaks on the full history in CI, image build provenance attestation. |
+| Knowing what the assistant looked at | Every tool call is recorded in memory: time, tool name, ok/error, duration. **Never the arguments or the results.** Failed token attempts are counted. Labsight 1.8+ shows it on its MCP page via `GET /stats`, which needs its own token (`MCP_STATS_TOKEN`), is off without it, and is never proxied by Caddy. |
 | Errors leaking details | Errors are short, fixed messages ("Labsight refused the API token…"). Unexpected exceptions reach the assistant only as "Error executing tool". |
 
 **What it doesn't protect against:** whatever the tools return becomes part of your conversation with the assistant, and is handled under that provider's data settings. Keep `api.include_security` off unless you've thought about that.
@@ -112,6 +113,17 @@ claude mcp add --transport http labsight https://<MCP_HOST>:8444/mcp --header "A
 3. **Bearer token**: add the connector with URL `https://mcp.example.com/mcp`, then add `Authorization: Bearer <MCP_TOKEN>` as a request header in its settings.
 
 Once added on the web, the connector also works in the Claude mobile apps.
+
+### 4. Optional: audit trail in Labsight
+
+Labsight 1.8+ has an **MCP** page: server status, calls per day and per tool, the last 20 calls and failed logins, with alerts if the server goes down or tokens keep failing. It reads `GET /stats` over the Docker network with a separate token:
+
+```bash
+# on the Docker host, in labsight-mcp's folder: create the token without printing it
+grep -q '^MCP_STATS_TOKEN=' .env || echo "MCP_STATS_TOKEN=$(openssl rand -base64 36 | tr -d '/+=' | cut -c1-48)" >> .env
+docker compose up -d
+```
+Copy the same `MCP_STATS_TOKEN=` line into Labsight's `.env` and add `mcp: {url: http://mcp:8765, token: ${MCP_STATS_TOKEN}}` to its `config.yaml` (see Labsight's README → MCP).
 
 ### Without Docker
 

@@ -9,6 +9,7 @@ Environment:
   MCP_TOKEN             bearer token clients must send (HTTP mode only, 32+ characters)
   MCP_ALLOWED_HOSTS     comma-separated Host header values to accept (HTTP mode)
   MCP_LISTEN            host:port to listen on (HTTP mode)
+  MCP_STATS_TOKEN       optional: token Labsight uses for GET /stats (audit counts); unset = /stats off
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ import secrets
 import sys
 
 from . import __version__
+from .audit import Audit
 from .client import LabsightClient
 from .server import build_server
 
@@ -42,7 +44,8 @@ def main() -> None:
         client = LabsightClient(os.environ.get("LABSIGHT_URL", ""), os.environ.get("LABSIGHT_API_TOKEN", ""))
     except ValueError as exc:
         sys.exit(f"labsight-mcp: {exc}")
-    server = build_server(client)
+    audit = Audit()
+    server = build_server(client, audit)
 
     if args.stdio:
         server.run("stdio")
@@ -54,7 +57,9 @@ def main() -> None:
 
     hosts = [h.strip() for h in os.environ.get("MCP_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
     try:
-        app = build_app(server, os.environ.get("MCP_TOKEN", ""), hosts)
+        app = build_app(
+            server, os.environ.get("MCP_TOKEN", ""), hosts, audit, os.environ.get("MCP_STATS_TOKEN", "").strip()
+        )
     except ValueError as exc:
         sys.exit(f"labsight-mcp: {exc}")
     host, _, port = os.environ.get("MCP_LISTEN", "0.0.0.0:8765").rpartition(":")
