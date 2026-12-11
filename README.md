@@ -25,7 +25,7 @@ All tools are annotated `readOnlyHint: true`, `destructiveHint: false`.
 | `list_alerts` | Current alerts, optionally one level (`critical`, `warning`, `info`). |
 | `compute_status` | Proxmox quorum, nodes (CPU, memory, uptime), VMs/CTs with node and HA state, storage use, failing replication. |
 | `backup_status` | PBS datastore use and hours since each guest's last backup (`older_than_hours` filter). |
-| `disk_health` | S.M.A.R.T. of the Proxmox nodes' physical disks: health, life used, temperature, power-on hours, unsafe shutdowns, errors (`only_problems` filter). Needs Labsight 1.9.0+. |
+| `disk_health` | Disk health: S.M.A.R.T. of the Proxmox nodes' physical disks, plus the UniFi Drive NAS pool (RAID redundancy, cache, scrub) and every bay (`only_problems` filter). Needs Labsight 1.9.0+ (NAS: 1.11.0+). |
 | `container_status` | Docker containers per host from Portainer (`only_problems` filter). |
 | `network_status` | UniFi devices: state, model, firmware, waiting updates, client counts. |
 | `website_status` | Up/down, HTTP code, response time, TLS days left, missing security headers, CI. |

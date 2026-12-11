@@ -156,10 +156,13 @@ async def test_tool_schemas_survive_tracking():
 async def test_disk_health():
     srv = build_server(labsight())
     everything = await call(srv, "disk_health")
-    assert everything["total"] == 6 and len(everything["disks"]) == 6
+    assert everything["total"] == 12 and len(everything["proxmox_disks"]) == 6
+    assert len(everything["unas"]["disks"]) == 6 and everything["unas"]["pools"][0]["raid"][0]["can_lose"] == 1
     assert everything["need_attention"] == 1  # the demo's 83% worn disk
     worn = await call(srv, "disk_health", only_problems=True)
-    assert [d["used_pct"] for d in worn["disks"]] == [83]
+    assert [d["used_pct"] for d in worn["proxmox_disks"]] == [83] and worn["unas"]["disks"] == []
     assert "serial" not in json.dumps(everything) and "/dev/" not in json.dumps(everything)
-    old = build_server(labsight(body={k: v for k, v in SUMMARY.items() if k != "disks"}))
+    old = build_server(labsight(body={k: v for k, v in SUMMARY.items() if k not in ("disks", "unas")}))
     assert "not available" in (await call(old, "disk_health"))["disks"]
+    nas_only = build_server(labsight(body={k: v for k, v in SUMMARY.items() if k != "disks"}))
+    assert "proxmox_disks" not in await call(nas_only, "disk_health")

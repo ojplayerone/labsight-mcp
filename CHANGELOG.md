@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-11
+
+### Changed
+- `disk_health` now also covers the UniFi Drive NAS (Labsight 1.11.0+): pool status, RAID redundancy, SSD cache, scrub, and every bay and cache slot with health, temperature, bad sectors and risk reasons. Proxmox disks moved to `proxmox_disks`; NAS data is under `unas`. `only_problems` applies to both.
+
 ## [0.3.0] - 2026-12-11
 
 ### Added

@@ -154,13 +154,15 @@ def build_server(client: LabsightClient, audit: Audit | None = None) -> MCPServe
     @mcp.tool(annotations=READ_ONLY)
     @tracked
     async def disk_health(only_problems: bool = False) -> dict[str, Any]:
-        """Physical disks of the Proxmox nodes (S.M.A.R.T.): health, % of rated life used,
-        temperature, power-on hours, unsafe shutdowns and media/sector errors. Needs Labsight 1.9.0+.
-        Set only_problems to list only disks that failed a check, are 80%+ worn or 70 °C+."""
+        """Disk health: S.M.A.R.T. of the Proxmox nodes' physical disks (health, % of rated life used,
+        temperature, power-on hours, unsafe shutdowns, errors) and the UniFi Drive NAS (pool status,
+        RAID redundancy, SSD cache, scrub, every bay and cache slot with health, temperature, bad
+        sectors and risk reasons). Needs Labsight 1.9.0+ (UNAS: 1.11.0+).
+        Set only_problems to list only drives that failed a check, are worn or hot."""
         s = await summary()
-        disks = s.get("disks")
-        if disks is None:
-            return stamp(s, {"disks": "Disk health is not available (Labsight 1.9.0+ with Proxmox connected)"})
+        disks, nas = s.get("disks"), s.get("unas")
+        if disks is None and nas is None:
+            return stamp(s, {"disks": "Disk health is not available (Labsight 1.9.0+ with Proxmox or UniFi Drive)"})
 
         def problem(d: dict[str, Any]) -> bool:
             used = d.get("used_pct")
@@ -176,10 +178,33 @@ def build_server(client: LabsightClient, audit: Audit | None = None) -> MCPServe
                 or (d.get("temp_c") or 0) >= 70
             )
 
-        flagged = [d for d in disks if problem(d)]
-        return stamp(
-            s, {"disks": flagged if only_problems else disks, "total": len(disks), "need_attention": len(flagged)}
-        )
+        def nas_problem(d: dict[str, Any]) -> bool:
+            hot = 50 if d.get("type") == "HDD" else 70
+            return bool(
+                d.get("state") not in ("optimal", "normal", "healthy")
+                or d.get("risks")
+                or d.get("bad_sectors")
+                or d.get("uncorrectable")
+                or (isinstance(d.get("life_left_pct"), int) and d["life_left_pct"] <= 30)
+                or (d.get("temp_c") or 0) >= hot
+            )
+
+        out: dict[str, Any] = {}
+        flagged = 0
+        if disks is not None:
+            bad = [d for d in disks if problem(d)]
+            flagged += len(bad)
+            out["proxmox_disks"] = bad if only_problems else disks
+        if nas is not None:
+            bad_nas = [d for d in nas.get("disks", []) if nas_problem(d)]
+            bad_pools = [p for p in nas.get("pools", []) if p.get("status") != "fullyOperational"]
+            flagged += len(bad_nas) + len(bad_pools)
+            out["unas"] = {
+                "pools": bad_pools if only_problems else nas.get("pools", []),
+                "disks": bad_nas if only_problems else nas.get("disks", []),
+            }
+        total = len(disks or []) + len((nas or {}).get("disks", []))
+        return stamp(s, {**out, "total": total, "need_attention": flagged})
 
     @mcp.tool(annotations=READ_ONLY)
     @tracked

@@ -573,5 +573,138 @@
    "power_on_hours": 21400,
    "unsafe_shutdowns": 61
   }
- ]
+ ],
+ "unas": {
+  "pools": [
+   {
+    "number": 1,
+    "status": "fullyOperational",
+    "data_status": "fullyOperational",
+    "capacity": 35800000000000,
+    "usage": 7900000000000,
+    "raid": [
+     {
+      "level": "raid5",
+      "can_lose": 1,
+      "expected_can_lose": 1,
+      "progress": null
+     }
+    ],
+    "cache": {
+     "status": "fullyOperational",
+     "mode": "readOnly"
+    },
+    "scrub": {
+     "status": "idle",
+     "last": "optimal",
+     "last_at": null,
+     "next": null
+    }
+   }
+  ],
+  "disks": [
+   {
+    "slot": "1",
+    "cache": false,
+    "type": "HDD",
+    "model": "ST12000NM021J",
+    "size": 12000138625024,
+    "state": "optimal",
+    "temp_c": 28,
+    "power_on_hours": 4552,
+    "bad_sectors": 0,
+    "uncorrectable": 0,
+    "smart_read_errors": 0,
+    "life_left_pct": null,
+    "health_score": 5,
+    "risks": [],
+    "hot_spare": false
+   },
+   {
+    "slot": "2",
+    "cache": false,
+    "type": "HDD",
+    "model": "ST12000NM021J",
+    "size": 12000138625024,
+    "state": "optimal",
+    "temp_c": 29,
+    "power_on_hours": 4552,
+    "bad_sectors": 0,
+    "uncorrectable": 0,
+    "smart_read_errors": 0,
+    "life_left_pct": null,
+    "health_score": 5,
+    "risks": [],
+    "hot_spare": false
+   },
+   {
+    "slot": "3",
+    "cache": false,
+    "type": "HDD",
+    "model": "ST12000NM021J",
+    "size": 12000138625024,
+    "state": "optimal",
+    "temp_c": 29,
+    "power_on_hours": 4552,
+    "bad_sectors": 0,
+    "uncorrectable": 0,
+    "smart_read_errors": 0,
+    "life_left_pct": null,
+    "health_score": 5,
+    "risks": [],
+    "hot_spare": false
+   },
+   {
+    "slot": "4",
+    "cache": false,
+    "type": "HDD",
+    "model": "ST12000NM021J",
+    "size": 12000138625024,
+    "state": "optimal",
+    "temp_c": 29,
+    "power_on_hours": 4552,
+    "bad_sectors": 0,
+    "uncorrectable": 0,
+    "smart_read_errors": 0,
+    "life_left_pct": null,
+    "health_score": 5,
+    "risks": [],
+    "hot_spare": false
+   },
+   {
+    "slot": "1",
+    "cache": true,
+    "type": "SSD",
+    "model": "KIOXIA KXG80 1TB",
+    "size": 1024209543168,
+    "state": "optimal",
+    "temp_c": 37,
+    "power_on_hours": 8373,
+    "bad_sectors": 0,
+    "uncorrectable": 0,
+    "smart_read_errors": 0,
+    "life_left_pct": 99,
+    "health_score": 5,
+    "risks": [],
+    "hot_spare": false
+   },
+   {
+    "slot": "2",
+    "cache": true,
+    "type": "SSD",
+    "model": "KIOXIA KXG80 1TB",
+    "size": 1024209543168,
+    "state": "optimal",
+    "temp_c": 37,
+    "power_on_hours": 6402,
+    "bad_sectors": 0,
+    "uncorrectable": 0,
+    "smart_read_errors": 0,
+    "life_left_pct": 99,
+    "health_score": 5,
+    "risks": [],
+    "hot_spare": false
+   }
+  ]
+ }
 }
