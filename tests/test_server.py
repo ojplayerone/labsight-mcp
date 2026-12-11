@@ -157,7 +157,7 @@ async def test_disk_health():
     srv = build_server(labsight())
     everything = await call(srv, "disk_health")
     assert everything["total"] == 6 and len(everything["disks"]) == 6
-    assert everything["need_attention"] == 1                        # the demo's 83% worn disk
+    assert everything["need_attention"] == 1  # the demo's 83% worn disk
     worn = await call(srv, "disk_health", only_problems=True)
     assert [d["used_pct"] for d in worn["disks"]] == [83]
     assert "serial" not in json.dumps(everything) and "/dev/" not in json.dumps(everything)

@@ -166,13 +166,20 @@ def build_server(client: LabsightClient, audit: Audit | None = None) -> MCPServe
             used = d.get("used_pct")
             if used is None and isinstance(d.get("life_left_pct"), int):
                 used = 100 - d["life_left_pct"]
-            return bool(d.get("error") or d.get("health") not in ("PASSED", "OK", "UNKNOWN", None)
-                        or d.get("media_errors") or d.get("reallocated") or d.get("pending")
-                        or (isinstance(used, int) and used >= 80) or (d.get("temp_c") or 0) >= 70)
+            return bool(
+                d.get("error")
+                or d.get("health") not in ("PASSED", "OK", "UNKNOWN", None)
+                or d.get("media_errors")
+                or d.get("reallocated")
+                or d.get("pending")
+                or (isinstance(used, int) and used >= 80)
+                or (d.get("temp_c") or 0) >= 70
+            )
 
         flagged = [d for d in disks if problem(d)]
-        return stamp(s, {"disks": flagged if only_problems else disks, "total": len(disks),
-                         "need_attention": len(flagged)})
+        return stamp(
+            s, {"disks": flagged if only_problems else disks, "total": len(disks), "need_attention": len(flagged)}
+        )
 
     @mcp.tool(annotations=READ_ONLY)
     @tracked
