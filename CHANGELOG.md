@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
+### Added
+- `disk_health` tool: S.M.A.R.T. of the Proxmox nodes' physical disks (health, life used, temperature, power-on hours, unsafe shutdowns, errors), with an `only_problems` filter. Uses the `disks` section of Labsight 1.9.0+'s summary; older Labsight answers "not available". No serial numbers or device paths.
+
 ## [0.2.0] - 2026-12-10
 
 ### Added

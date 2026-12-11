@@ -153,6 +153,29 @@ def build_server(client: LabsightClient, audit: Audit | None = None) -> MCPServe
 
     @mcp.tool(annotations=READ_ONLY)
     @tracked
+    async def disk_health(only_problems: bool = False) -> dict[str, Any]:
+        """Physical disks of the Proxmox nodes (S.M.A.R.T.): health, % of rated life used,
+        temperature, power-on hours, unsafe shutdowns and media/sector errors. Needs Labsight 1.9.0+.
+        Set only_problems to list only disks that failed a check, are 80%+ worn or 70 °C+."""
+        s = await summary()
+        disks = s.get("disks")
+        if disks is None:
+            return stamp(s, {"disks": "Disk health is not available (Labsight 1.9.0+ with Proxmox connected)"})
+
+        def problem(d: dict[str, Any]) -> bool:
+            used = d.get("used_pct")
+            if used is None and isinstance(d.get("life_left_pct"), int):
+                used = 100 - d["life_left_pct"]
+            return bool(d.get("error") or d.get("health") not in ("PASSED", "OK", "UNKNOWN", None)
+                        or d.get("media_errors") or d.get("reallocated") or d.get("pending")
+                        or (isinstance(used, int) and used >= 80) or (d.get("temp_c") or 0) >= 70)
+
+        flagged = [d for d in disks if problem(d)]
+        return stamp(s, {"disks": flagged if only_problems else disks, "total": len(disks),
+                         "need_attention": len(flagged)})
+
+    @mcp.tool(annotations=READ_ONLY)
+    @tracked
     async def backup_status(older_than_hours: float | None = None) -> dict[str, Any]:
         """Proxmox Backup Server: datastore use and, per guest, hours since the last backup.
         Set older_than_hours to list only guests whose last backup is older than that."""

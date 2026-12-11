@@ -25,6 +25,7 @@ EXPECTED_TOOLS = {
     "pending_updates",
     "service_status",
     "github_status",
+    "disk_health",
 }
 
 
@@ -146,6 +147,19 @@ async def test_failed_tool_calls_are_audited():
 async def test_tool_schemas_survive_tracking():
     server = build_server(labsight())
     tools = {t.name: t for t in await server.list_tools()}
-    assert len(tools) == 10
+    assert len(tools) == 11
+    assert "only_problems" in tools["disk_health"].input_schema["properties"]
     assert "older_than_hours" in tools["backup_status"].input_schema["properties"]
     assert tools["list_alerts"].input_schema["properties"]["level"]["enum"] == ["all", "critical", "warning", "info"]
+
+
+async def test_disk_health():
+    srv = build_server(labsight())
+    everything = await call(srv, "disk_health")
+    assert everything["total"] == 6 and len(everything["disks"]) == 6
+    assert everything["need_attention"] == 1                        # the demo's 83% worn disk
+    worn = await call(srv, "disk_health", only_problems=True)
+    assert [d["used_pct"] for d in worn["disks"]] == [83]
+    assert "serial" not in json.dumps(everything) and "/dev/" not in json.dumps(everything)
+    old = build_server(labsight(body={k: v for k, v in SUMMARY.items() if k != "disks"}))
+    assert "not available" in (await call(old, "disk_health"))["disks"]

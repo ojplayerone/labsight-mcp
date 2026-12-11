@@ -487,5 +487,91 @@
    "missing_headers": [],
    "ci": "success"
   }
+ ],
+ "disks": [
+  {
+   "node": "pve1",
+   "model": "Samsung SSD 990 PRO 2TB",
+   "type": "nvme",
+   "used_for": "ZFS",
+   "health": "PASSED",
+   "life_left_pct": 98,
+   "used_pct": 2,
+   "temp_c": 38,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 4210,
+   "unsafe_shutdowns": 12
+  },
+  {
+   "node": "pve1",
+   "model": "KIOXIA KXG80 1TB",
+   "type": "nvme",
+   "used_for": "BIOS boot",
+   "health": "PASSED",
+   "life_left_pct": 99,
+   "used_pct": 1,
+   "temp_c": 33,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 10526,
+   "unsafe_shutdowns": 39
+  },
+  {
+   "node": "pve2",
+   "model": "Samsung SSD 990 PRO 2TB",
+   "type": "nvme",
+   "used_for": "BIOS boot",
+   "health": "PASSED",
+   "life_left_pct": 97,
+   "used_pct": 3,
+   "temp_c": 41,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 6120,
+   "unsafe_shutdowns": 8
+  },
+  {
+   "node": "pve2",
+   "model": "Samsung SSD 990 PRO 2TB",
+   "type": "nvme",
+   "used_for": "ZFS",
+   "health": "PASSED",
+   "life_left_pct": 96,
+   "used_pct": 4,
+   "temp_c": 44,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 6120,
+   "unsafe_shutdowns": 8
+  },
+  {
+   "node": "pve3",
+   "model": "Samsung SSD 990 PRO 2TB",
+   "type": "nvme",
+   "used_for": "BIOS boot",
+   "health": "PASSED",
+   "life_left_pct": 98,
+   "used_pct": 2,
+   "temp_c": 36,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 5980,
+   "unsafe_shutdowns": 5
+  },
+  {
+   "node": "pve3",
+   "model": "Samsung SSD 980 PRO 2TB",
+   "type": "nvme",
+   "used_for": "ZFS",
+   "health": "PASSED",
+   "life_left_pct": 17,
+   "used_pct": 83,
+   "temp_c": 52,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 21400,
+   "unsafe_shutdowns": 61
+  }
  ]
 }
