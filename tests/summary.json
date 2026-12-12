@@ -143,7 +143,13 @@
     "type": "VM",
     "status": "running",
     "node": "pve1",
-    "ha": "started"
+    "ha": "started",
+    "cpu_pct": 12.2,
+    "mem_pct": 42,
+    "diskread_bps": 1606063,
+    "diskwrite_bps": 201118,
+    "netin_bps": 5266245,
+    "netout_bps": 25937138
    },
    {
     "id": 200,
@@ -151,7 +157,13 @@
     "type": "VM",
     "status": "running",
     "node": "pve3",
-    "ha": "started"
+    "ha": "started",
+    "cpu_pct": 15.2,
+    "mem_pct": 53,
+    "diskread_bps": 183229,
+    "diskwrite_bps": 166963,
+    "netin_bps": 84902,
+    "netout_bps": 94447
    },
    {
     "id": 400,
@@ -159,7 +171,13 @@
     "type": "VM",
     "status": "running",
     "node": "pve2",
-    "ha": "started"
+    "ha": "started",
+    "cpu_pct": 10.3,
+    "mem_pct": 48,
+    "diskread_bps": 128834,
+    "diskwrite_bps": 132114,
+    "netin_bps": 64293,
+    "netout_bps": 101612
    },
    {
     "id": 500,
@@ -167,7 +185,13 @@
     "type": "VM",
     "status": "running",
     "node": "pve3",
-    "ha": "started"
+    "ha": "started",
+    "cpu_pct": 9.2,
+    "mem_pct": 40,
+    "diskread_bps": 137786,
+    "diskwrite_bps": 2071323,
+    "netin_bps": 67537,
+    "netout_bps": 110047
    },
    {
     "id": 103,
@@ -175,7 +199,13 @@
     "type": "CT",
     "status": "running",
     "node": "pve2",
-    "ha": "started"
+    "ha": "started",
+    "cpu_pct": 2.8,
+    "mem_pct": 42,
+    "diskread_bps": 174462,
+    "diskwrite_bps": 91453,
+    "netin_bps": 42024,
+    "netout_bps": 85158
    },
    {
     "id": 104,
@@ -183,7 +213,13 @@
     "type": "CT",
     "status": "running",
     "node": "pve2",
-    "ha": "started"
+    "ha": "started",
+    "cpu_pct": 8.4,
+    "mem_pct": 40,
+    "diskread_bps": 138117,
+    "diskwrite_bps": 111235,
+    "netin_bps": 51347,
+    "netout_bps": 88266
    },
    {
     "id": 106,
@@ -191,7 +227,13 @@
     "type": "CT",
     "status": "running",
     "node": "pve2",
-    "ha": "started"
+    "ha": "started",
+    "cpu_pct": 14.0,
+    "mem_pct": 41,
+    "diskread_bps": 220135,
+    "diskwrite_bps": 172140,
+    "netin_bps": 69904,
+    "netout_bps": 80231
    },
    {
     "id": 107,
@@ -199,7 +241,13 @@
     "type": "CT",
     "status": "running",
     "node": "pve3",
-    "ha": "started"
+    "ha": "started",
+    "cpu_pct": 7.3,
+    "mem_pct": 42,
+    "diskread_bps": 256886,
+    "diskwrite_bps": 200656,
+    "netin_bps": 58260,
+    "netout_bps": 64369
    }
   ],
   "storage": [
@@ -706,5 +754,21 @@
     "hot_spare": false
    }
   ]
- }
+ },
+ "snapshots": [
+  {
+   "guest": "homeassistant",
+   "id": 200,
+   "name": "before-2026-12",
+   "time": 1796916144.0683649,
+   "with_ram": false
+  },
+  {
+   "guest": "docker",
+   "id": 101,
+   "name": "pre-immich-upgrade",
+   "time": 1795101744.0683649,
+   "with_ram": true
+  }
+ ]
 }

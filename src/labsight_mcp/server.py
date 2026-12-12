@@ -147,7 +147,8 @@ def build_server(client: LabsightClient, audit: Audit | None = None) -> MCPServe
     @tracked
     async def compute_status() -> dict[str, Any]:
         """Proxmox cluster: quorum, nodes (CPU, memory, uptime), VMs and containers with their
-        node and HA state, storage use and failing replication jobs."""
+        node, HA state, CPU %, memory % and live disk/network rates (bytes/s, Labsight 1.12.0+),
+        storage use and failing replication jobs."""
         s = await summary()
         return stamp(s, {"compute": s.get("compute") or "Proxmox is not connected to Labsight"})
 
@@ -209,7 +210,8 @@ def build_server(client: LabsightClient, audit: Audit | None = None) -> MCPServe
     @mcp.tool(annotations=READ_ONLY)
     @tracked
     async def backup_status(older_than_hours: float | None = None) -> dict[str, Any]:
-        """Proxmox Backup Server: datastore use and, per guest, hours since the last backup.
+        """Proxmox Backup Server: datastore use and, per guest, hours since the last backup, plus the
+        Proxmox snapshots with their age in days (Labsight 1.12.0+).
         Set older_than_hours to list only guests whose last backup is older than that."""
         s = await summary()
         b = s.get("backups")
@@ -218,7 +220,14 @@ def build_server(client: LabsightClient, audit: Audit | None = None) -> MCPServe
         guests = b.get("guests") or []
         if older_than_hours is not None:
             guests = [g for g in guests if (g.get("last_backup_hours_ago") or 0) > older_than_hours]
-        return stamp(s, {"datastores": b.get("datastores"), "guests": guests})
+        out: dict[str, Any] = {"datastores": b.get("datastores"), "guests": guests}
+        snaps = s.get("snapshots")
+        if snaps is not None:
+            now = s.get("generated") or time.time()
+            out["snapshots"] = [
+                {**x, "age_days": round((now - x["time"]) / 86400, 1) if x.get("time") else None} for x in snaps
+            ]
+        return stamp(s, out)
 
     @mcp.tool(annotations=READ_ONLY)
     @tracked

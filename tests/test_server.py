@@ -166,3 +166,14 @@ async def test_disk_health():
     assert "not available" in (await call(old, "disk_health"))["disks"]
     nas_only = build_server(labsight(body={k: v for k, v in SUMMARY.items() if k != "disks"}))
     assert "proxmox_disks" not in await call(nas_only, "disk_health")
+
+
+async def test_backups_include_snapshots_and_guest_rates():
+    srv = build_server(labsight())
+    b = await call(srv, "backup_status")
+    assert len(b["snapshots"]) == 2 and all(isinstance(x["age_days"], float) for x in b["snapshots"])
+    c = await call(srv, "compute_status")
+    g = c["compute"]["guests"][0]
+    assert {"cpu_pct", "mem_pct", "netin_bps", "diskwrite_bps"} <= set(g)
+    old = build_server(labsight(body={k: v for k, v in SUMMARY.items() if k != "snapshots"}))
+    assert "snapshots" not in await call(old, "backup_status")
