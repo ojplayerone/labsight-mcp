@@ -1,5 +1,9 @@
 # labsight-mcp
 
+[![CI](https://github.com/ojplayerone/labsight-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/ojplayerone/labsight-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![MCP](https://img.shields.io/badge/MCP-read--only-6E56CF)
+
 **Ask your homelab how it's doing, from Claude.** A small, **read-only** [Model Context Protocol](https://modelcontextprotocol.io) server that gives an AI assistant a safe view of your lab through [Labsight](https://github.com/ojplayerone/labsight).
 
 > *"Is anything broken in the lab?"* · *"Which guests haven't been backed up in the last day?"* · *"What updates are waiting, and how do I apply them?"* · *"Is my website's certificate OK?"*
