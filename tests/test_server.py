@@ -247,8 +247,17 @@ async def test_network_events_passes_filters():
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
-        return httpx.Response(200, json={"hours": 6, "match": "doorbell", "total": 1, "events": [
-            {"time": 1, "key": "CLIENT_DISCONNECTED_WIRELESS_2", "text": "Doorbell disconnected from Cameras."}]})
+        return httpx.Response(
+            200,
+            json={
+                "hours": 6,
+                "match": "doorbell",
+                "total": 1,
+                "events": [
+                    {"time": 1, "key": "CLIENT_DISCONNECTED_WIRELESS_2", "text": "Doorbell disconnected from Cameras."}
+                ],
+            },
+        )
 
     client = LabsightClient("http://dashboard:8000", TOKEN, transport=httpx.MockTransport(handler))
     out = await call(build_server(client), "network_events", hours=6, match="doorbell", limit=1000)

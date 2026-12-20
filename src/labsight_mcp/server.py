@@ -193,14 +193,16 @@ def build_server(client: LabsightClient, audit: Audit | None = None) -> MCPServe
             return missing
         jobs = s["compute"]["replication"]
         if only_problems:
-            jobs = [j for j in jobs if j.get("fail_count") or j.get("error")
-                    or (j.get("last_sync_minutes_ago") or 0) > 180]
+            jobs = [
+                j for j in jobs if j.get("fail_count") or j.get("error") or (j.get("last_sync_minutes_ago") or 0) > 180
+            ]
         return stamp(s, {"count": len(jobs), "jobs": jobs})
 
     @mcp.tool(annotations=READ_ONLY)
     @tracked
-    async def recent_tasks(only_failed: bool = False, task_type: str | None = None,
-                           guest_id: str | None = None) -> dict[str, Any]:
+    async def recent_tasks(
+        only_failed: bool = False, task_type: str | None = None, guest_id: str | None = None
+    ) -> dict[str, Any]:
         """Proxmox tasks of the last 24 hours (newest first, up to 60): type (vzdump = backup,
         qmigrate/vzmigrate, qmstart, aptupdate, ...), guest or object id, node, user, status, start
         time (Unix) and duration. Each has a upid: pass it to task_log for the full log.
@@ -210,14 +212,18 @@ def build_server(client: LabsightClient, audit: Audit | None = None) -> MCPServe
             return missing
         tasks = s["compute"]["recent_tasks"]
         if only_failed:
-            tasks = [t for t in tasks if t.get("status") not in ("OK", "running")
-                     and not str(t.get("status", "")).startswith("WARNINGS")]
+            tasks = [
+                t
+                for t in tasks
+                if t.get("status") not in ("OK", "running") and not str(t.get("status", "")).startswith("WARNINGS")
+            ]
         if task_type:
             tasks = [t for t in tasks if t.get("type") == task_type]
         if guest_id:
             tasks = [t for t in tasks if str(t.get("id")) == str(guest_id)]
-        return stamp(s, {"count": len(tasks), "tasks": tasks,
-                         "failed_with_cause": s["compute"].get("failed_tasks", [])})
+        return stamp(
+            s, {"count": len(tasks), "tasks": tasks, "failed_with_cause": s["compute"].get("failed_tasks", [])}
+        )
 
     @mcp.tool(annotations=READ_ONLY)
     @tracked
@@ -244,9 +250,14 @@ def build_server(client: LabsightClient, audit: Audit | None = None) -> MCPServe
         Useful to correlate drops with other events by time. Needs Labsight 1.18.0+ with
         api.network_events switched on."""
         try:
-            data = await client.detail("/api/v1/network-events",
-                                       {"hours": max(0.25, min(float(hours), 72.0)), "match": match[:80],
-                                        "limit": max(1, min(int(limit), 500))})
+            data = await client.detail(
+                "/api/v1/network-events",
+                {
+                    "hours": max(0.25, min(float(hours), 72.0)),
+                    "match": match[:80],
+                    "limit": max(1, min(int(limit), 500)),
+                },
+            )
         except LabsightError as exc:
             raise ToolError(str(exc)) from None
         data["as_of_seconds_ago"] = 0

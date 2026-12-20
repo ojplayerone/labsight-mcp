@@ -59,8 +59,9 @@ class LabsightClient:
             raise LabsightError("unknown detail endpoint")
         return await self._fetch(self._base + path, params, detail=True)
 
-    async def _fetch(self, url: str | None = None, params: dict[str, Any] | None = None,
-                     detail: bool = False) -> dict[str, Any]:
+    async def _fetch(
+        self, url: str | None = None, params: dict[str, Any] | None = None, detail: bool = False
+    ) -> dict[str, Any]:
         try:
             async with httpx.AsyncClient(
                 timeout=self._timeout, transport=self._transport, follow_redirects=False
@@ -76,8 +77,10 @@ class LabsightClient:
             raise LabsightError("Labsight refused this address (check api.from in Labsight's config.yaml)")
         if resp.status_code == 404:
             if detail:
-                raise LabsightError("Labsight doesn't offer this (needs Labsight 1.18.0+ with the source "
-                                    "configured; network events also need api.network_events: true)")
+                raise LabsightError(
+                    "Labsight doesn't offer this (needs Labsight 1.18.0+ with the source "
+                    "configured; network events also need api.network_events: true)"
+                )
             raise LabsightError("Labsight's API is off or too old (needs Labsight 1.6.0+ and DASH_API_TOKEN)")
         if detail and resp.status_code in (400, 502):
             try:
