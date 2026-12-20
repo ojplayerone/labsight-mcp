@@ -1,14 +1,24 @@
 {
  "site": "Demo Lab",
- "labsight_version": "1.6.0",
- "generated": 1796804786,
+ "labsight_version": "1.17.5",
+ "generated": 1797793787,
  "sources": {
+  "disks": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
   "github": {
    "ok": true,
    "error": null,
    "age_seconds": 0
   },
   "homeassistant": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
+  "mcp": {
    "ok": true,
    "error": null,
    "age_seconds": 0
@@ -43,6 +53,16 @@
    "error": null,
    "age_seconds": 0
   },
+  "snapshots": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
+  "unas": {
+   "ok": true,
+   "error": null,
+   "age_seconds": 0
+  },
   "unifi": {
    "ok": true,
    "error": null,
@@ -54,7 +74,18 @@
    "age_seconds": 0
   }
  },
- "alerts": [],
+ "alerts": [
+  {
+   "level": "warning",
+   "source": "disks",
+   "text": "pve3 Samsung SSD 980 PRO 2TB (ZFS): 83% of rated life used"
+  },
+  {
+   "level": "warning",
+   "source": "snapshots",
+   "text": "Snapshot 'pre-immich-upgrade' of docker (101) is 23 days old"
+  }
+ ],
  "updates": [
   {
    "source": "proxmox",
@@ -117,22 +148,22 @@
    {
     "name": "pve1",
     "status": "online",
-    "cpu_pct": 18,
-    "mem_pct": 45,
+    "cpu_pct": 31,
+    "mem_pct": 42,
     "uptime_hours": 96
    },
    {
     "name": "pve2",
     "status": "online",
     "cpu_pct": 31,
-    "mem_pct": 49,
+    "mem_pct": 34,
     "uptime_hours": 120
    },
    {
     "name": "pve3",
     "status": "online",
-    "cpu_pct": 43,
-    "mem_pct": 39,
+    "cpu_pct": 32,
+    "mem_pct": 47,
     "uptime_hours": 144
    }
   ],
@@ -144,12 +175,12 @@
     "status": "running",
     "node": "pve1",
     "ha": "started",
-    "cpu_pct": 12.2,
-    "mem_pct": 42,
-    "diskread_bps": 1606063,
-    "diskwrite_bps": 201118,
-    "netin_bps": 5266245,
-    "netout_bps": 25937138
+    "cpu_pct": 9.7,
+    "mem_pct": 56,
+    "diskread_bps": 1332425,
+    "diskwrite_bps": 158816,
+    "netin_bps": 4920094,
+    "netout_bps": 25874719
    },
    {
     "id": 200,
@@ -158,12 +189,12 @@
     "status": "running",
     "node": "pve3",
     "ha": "started",
-    "cpu_pct": 15.2,
-    "mem_pct": 53,
-    "diskread_bps": 183229,
-    "diskwrite_bps": 166963,
-    "netin_bps": 84902,
-    "netout_bps": 94447
+    "cpu_pct": 7.1,
+    "mem_pct": 39,
+    "diskread_bps": 127270,
+    "diskwrite_bps": 164610,
+    "netin_bps": 77313,
+    "netout_bps": 98713
    },
    {
     "id": 400,
@@ -172,12 +203,12 @@
     "status": "running",
     "node": "pve2",
     "ha": "started",
-    "cpu_pct": 10.3,
-    "mem_pct": 48,
-    "diskread_bps": 128834,
-    "diskwrite_bps": 132114,
-    "netin_bps": 64293,
-    "netout_bps": 101612
+    "cpu_pct": 1.0,
+    "mem_pct": 59,
+    "diskread_bps": 154413,
+    "diskwrite_bps": 109244,
+    "netin_bps": 64581,
+    "netout_bps": 97237
    },
    {
     "id": 500,
@@ -186,12 +217,12 @@
     "status": "running",
     "node": "pve3",
     "ha": "started",
-    "cpu_pct": 9.2,
-    "mem_pct": 40,
-    "diskread_bps": 137786,
-    "diskwrite_bps": 2071323,
-    "netin_bps": 67537,
-    "netout_bps": 110047
+    "cpu_pct": 2.9,
+    "mem_pct": 49,
+    "diskread_bps": 174404,
+    "diskwrite_bps": 1914082,
+    "netin_bps": 46832,
+    "netout_bps": 89216
    },
    {
     "id": 103,
@@ -200,12 +231,12 @@
     "status": "running",
     "node": "pve2",
     "ha": "started",
-    "cpu_pct": 2.8,
-    "mem_pct": 42,
-    "diskread_bps": 174462,
-    "diskwrite_bps": 91453,
-    "netin_bps": 42024,
-    "netout_bps": 85158
+    "cpu_pct": 6.6,
+    "mem_pct": 49,
+    "diskread_bps": 208151,
+    "diskwrite_bps": 119064,
+    "netin_bps": 35589,
+    "netout_bps": 61969
    },
    {
     "id": 104,
@@ -214,12 +245,12 @@
     "status": "running",
     "node": "pve2",
     "ha": "started",
-    "cpu_pct": 8.4,
-    "mem_pct": 40,
-    "diskread_bps": 138117,
-    "diskwrite_bps": 111235,
-    "netin_bps": 51347,
-    "netout_bps": 88266
+    "cpu_pct": 5.8,
+    "mem_pct": 52,
+    "diskread_bps": 179340,
+    "diskwrite_bps": 103136,
+    "netin_bps": 38348,
+    "netout_bps": 89817
    },
    {
     "id": 106,
@@ -228,12 +259,12 @@
     "status": "running",
     "node": "pve2",
     "ha": "started",
-    "cpu_pct": 14.0,
-    "mem_pct": 41,
-    "diskread_bps": 220135,
-    "diskwrite_bps": 172140,
-    "netin_bps": 69904,
-    "netout_bps": 80231
+    "cpu_pct": 8.3,
+    "mem_pct": 48,
+    "diskread_bps": 158594,
+    "diskwrite_bps": 166104,
+    "netin_bps": 70838,
+    "netout_bps": 99093
    },
    {
     "id": 107,
@@ -242,12 +273,12 @@
     "status": "running",
     "node": "pve3",
     "ha": "started",
-    "cpu_pct": 7.3,
-    "mem_pct": 42,
-    "diskread_bps": 256886,
-    "diskwrite_bps": 200656,
-    "netin_bps": 58260,
-    "netout_bps": 64369
+    "cpu_pct": 10.6,
+    "mem_pct": 43,
+    "diskread_bps": 208174,
+    "diskwrite_bps": 186168,
+    "netin_bps": 82492,
+    "netout_bps": 87849
    }
   ],
   "storage": [
@@ -272,354 +303,349 @@
     "used_pct": 10
    }
   ],
-  "replication_failing": []
- },
- "backups": {
-  "datastores": [
-   {
-    "name": "nas",
-    "used_pct": 24
-   }
-  ],
-  "guests": [
-   {
-    "guest": "vm/100",
-    "comment": null,
-    "last_backup_hours_ago": 6.6,
-    "snapshots": 9
-   },
-   {
-    "guest": "vm/200",
-    "comment": null,
-    "last_backup_hours_ago": 6.3,
-    "snapshots": 9
-   },
-   {
-    "guest": "vm/400",
-    "comment": null,
-    "last_backup_hours_ago": 7.9,
-    "snapshots": 9
-   },
-   {
-    "guest": "ct/103",
-    "comment": null,
-    "last_backup_hours_ago": 6.4,
-    "snapshots": 9
-   },
-   {
-    "guest": "ct/104",
-    "comment": null,
-    "last_backup_hours_ago": 8.3,
-    "snapshots": 9
-   },
-   {
-    "guest": "ct/106",
-    "comment": null,
-    "last_backup_hours_ago": 7.6,
-    "snapshots": 9
-   },
-   {
-    "guest": "ct/107",
-    "comment": null,
-    "last_backup_hours_ago": 6.2,
-    "snapshots": 9
-   }
-  ]
- },
- "containers": [
-  {
-   "host": "docker-host",
-   "running": 8,
-   "total": 8,
-   "containers": [
+  "replication_failing": [],
+  "ha": {
+   "quorum": "OK",
+   "master": "pve2 (active)",
+   "fencing": "armed",
+   "lrm": [
     {
-     "name": "immich_server",
-     "state": "running",
-     "status": "Up 2 days",
-     "stack": "immich"
+     "node": "pve1",
+     "status": "pve1 (active)"
     },
     {
-     "name": "immich_machine_learning",
-     "state": "running",
-     "status": "Up 2 days",
-     "stack": "immich"
+     "node": "pve2",
+     "status": "pve2 (active)"
     },
     {
-     "name": "immich_postgres",
-     "state": "running",
-     "status": "Up 2 days",
-     "stack": "immich"
+     "node": "pve3",
+     "status": "pve3 (active)"
+    }
+   ],
+   "rules": [
+    {
+     "rule": "docker-priority",
+     "type": "node-affinity",
+     "resources": "vm:100",
+     "nodes": "pve1:3,pve2:2,pve3:1",
+     "affinity": null,
+     "strict": true,
+     "disabled": false
+    }
+   ],
+   "services": [
+    {
+     "sid": "vm:100",
+     "state": "started",
+     "node": "pve1",
+     "request": null
     },
     {
-     "name": "immich_redis",
-     "state": "running",
-     "status": "Up 2 days",
-     "stack": "immich"
+     "sid": "vm:200",
+     "state": "started",
+     "node": "pve3",
+     "request": null
     },
     {
-     "name": "jellyfin",
-     "state": "running",
-     "status": "Up 2 days",
-     "stack": "jellyfin"
+     "sid": "vm:400",
+     "state": "started",
+     "node": "pve2",
+     "request": null
     },
     {
-     "name": "labsight",
-     "state": "running",
-     "status": "Up 2 days",
-     "stack": "labsight"
+     "sid": "vm:500",
+     "state": "started",
+     "node": "pve3",
+     "request": null
     },
     {
-     "name": "caddy",
-     "state": "running",
-     "status": "Up 2 days",
-     "stack": "dashboard"
+     "sid": "ct:103",
+     "state": "started",
+     "node": "pve2",
+     "request": null
     },
     {
-     "name": "portainer",
-     "state": "running",
-     "status": "Up 2 days",
-     "stack": null
+     "sid": "ct:104",
+     "state": "started",
+     "node": "pve2",
+     "request": null
+    },
+    {
+     "sid": "ct:106",
+     "state": "started",
+     "node": "pve2",
+     "request": null
+    },
+    {
+     "sid": "ct:107",
+     "state": "started",
+     "node": "pve3",
+     "request": null
     }
    ]
   },
-  {
-   "host": "web-host",
-   "running": 1,
-   "total": 2,
-   "containers": [
-    {
-     "name": "portainer",
-     "state": "running",
-     "status": "Up 2 days",
-     "stack": null
-    },
-    {
-     "name": "test-nginx",
-     "state": "exited",
-     "status": "Exited (0) 3 hours ago",
-     "stack": "sandbox"
-    }
-   ]
-  }
- ],
- "network": {
-  "devices": [
+  "replication": [
    {
-    "name": "Gateway",
-    "model": "UDM SE",
-    "state": "ONLINE",
-    "firmware": "7.6.11",
-    "update_available": false,
-    "clients": 0
+    "id": "100-0",
+    "guest": 100,
+    "target": "pve2",
+    "last_sync_minutes_ago": 28,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
    },
    {
-    "name": "Core Switch",
-    "model": "USW Aggregation",
-    "state": "ONLINE",
-    "firmware": "7.6.11",
-    "update_available": false,
-    "clients": 0
+    "id": "100-1",
+    "guest": 100,
+    "target": "pve3",
+    "last_sync_minutes_ago": 62,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
    },
    {
-    "name": "PoE Switch",
-    "model": "USW Pro XG 10 PoE",
-    "state": "ONLINE",
-    "firmware": "7.6.11",
-    "update_available": true,
-    "clients": 6
+    "id": "200-0",
+    "guest": 200,
+    "target": "pve1",
+    "last_sync_minutes_ago": 71,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
    },
    {
-    "name": "AP Upstairs",
-    "model": "U7 Pro",
-    "state": "ONLINE",
-    "firmware": "7.6.11",
-    "update_available": false,
-    "clients": 11
+    "id": "200-1",
+    "guest": 200,
+    "target": "pve2",
+    "last_sync_minutes_ago": 95,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
    },
    {
-    "name": "AP Downstairs",
-    "model": "U7 Pro",
-    "state": "ONLINE",
-    "firmware": "7.6.11",
-    "update_available": false,
-    "clients": 9
+    "id": "400-0",
+    "guest": 400,
+    "target": "pve1",
+    "last_sync_minutes_ago": 37,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
+   },
+   {
+    "id": "400-1",
+    "guest": 400,
+    "target": "pve3",
+    "last_sync_minutes_ago": 58,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
+   },
+   {
+    "id": "500-0",
+    "guest": 500,
+    "target": "pve1",
+    "last_sync_minutes_ago": 19,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
+   },
+   {
+    "id": "500-1",
+    "guest": 500,
+    "target": "pve2",
+    "last_sync_minutes_ago": 47,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
+   },
+   {
+    "id": "103-0",
+    "guest": 103,
+    "target": "pve1",
+    "last_sync_minutes_ago": 96,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
+   },
+   {
+    "id": "103-1",
+    "guest": 103,
+    "target": "pve3",
+    "last_sync_minutes_ago": 94,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
+   },
+   {
+    "id": "104-0",
+    "guest": 104,
+    "target": "pve1",
+    "last_sync_minutes_ago": 83,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
+   },
+   {
+    "id": "104-1",
+    "guest": 104,
+    "target": "pve3",
+    "last_sync_minutes_ago": 103,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
+   },
+   {
+    "id": "106-0",
+    "guest": 106,
+    "target": "pve1",
+    "last_sync_minutes_ago": 69,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
+   },
+   {
+    "id": "106-1",
+    "guest": 106,
+    "target": "pve3",
+    "last_sync_minutes_ago": 79,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
+   },
+   {
+    "id": "107-0",
+    "guest": 107,
+    "target": "pve1",
+    "last_sync_minutes_ago": 84,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
+   },
+   {
+    "id": "107-1",
+    "guest": 107,
+    "target": "pve2",
+    "last_sync_minutes_ago": 85,
+    "duration_s": null,
+    "next_sync_in_minutes": null,
+    "schedule": null,
+    "rate_mb_s": null,
+    "fail_count": 0,
+    "error": null
    }
   ],
-  "clients": 20
+  "recent_tasks": [
+   {
+    "upid": "UPID:pve2:00000001:00A1B2C3:6B2819EB:vzdump:100:root@pam:",
+    "type": "vzdump",
+    "id": "100",
+    "node": "pve2",
+    "user": "root@pam",
+    "status": "OK",
+    "start": 1797790187,
+    "duration_s": 90
+   },
+   {
+    "upid": "UPID:pve3:00000002:00A1B2C3:6B280BDB:qmigrate:400:root@pam:",
+    "type": "qmigrate",
+    "id": "400",
+    "node": "pve3",
+    "user": "root@pam",
+    "status": "OK",
+    "start": 1797786587,
+    "duration_s": 90
+   },
+   {
+    "upid": "UPID:pve1:00000003:00A1B2C3:6B27FDCB:aptupdate::root@pam:",
+    "type": "aptupdate",
+    "id": "",
+    "node": "pve1",
+    "user": "root@pam",
+    "status": "OK",
+    "start": 1797782987,
+    "duration_s": 90
+   },
+   {
+    "upid": "UPID:pve2:00000004:00A1B2C3:6B27EFBB:vzdump:107:root@pam:",
+    "type": "vzdump",
+    "id": "107",
+    "node": "pve2",
+    "user": "root@pam",
+    "status": "OK",
+    "start": 1797779387,
+    "duration_s": 90
+   },
+   {
+    "upid": "UPID:pve3:00000005:00A1B2C3:6B27E1AB:vncshell::root@pam:",
+    "type": "vncshell",
+    "id": "",
+    "node": "pve3",
+    "user": "root@pam",
+    "status": "OK",
+    "start": 1797775787,
+    "duration_s": 90
+   }
+  ],
+  "failed_tasks": []
  },
- "home_assistant": {
-  "version": "2026.12.0",
-  "entities": 412,
-  "unavailable": 2,
-  "updates": 1
- },
- "services": [
+ "snapshots": [
   {
-   "name": "Proxmox",
-   "group": "Infrastructure",
-   "state": "up",
-   "response_ms": 12
+   "guest": "homeassistant",
+   "id": 200,
+   "name": "before-2026-12",
+   "time": 1797620987.9795108,
+   "with_ram": false
   },
   {
-   "name": "Backup Server",
-   "group": "Infrastructure",
-   "state": "up",
-   "response_ms": 36
-  },
-  {
-   "name": "UniFi",
-   "group": "Infrastructure",
-   "state": "up",
-   "response_ms": 13
-  },
-  {
-   "name": "Portainer",
-   "group": "Infrastructure",
-   "state": "up",
-   "response_ms": 37
-  },
-  {
-   "name": "Home Assistant",
-   "group": "Home",
-   "state": "up",
-   "response_ms": 39
-  },
-  {
-   "name": "Immich",
-   "group": "Media",
-   "state": "up",
-   "response_ms": 14
-  },
-  {
-   "name": "Jellyfin",
-   "group": "Media",
-   "state": "up",
-   "response_ms": 29
-  },
-  {
-   "name": "Beszel",
-   "group": "Monitoring",
-   "state": "up",
-   "response_ms": 35
-  },
-  {
-   "name": "Guacamole",
-   "group": "Access",
-   "state": "up",
-   "response_ms": 17
-  }
- ],
- "github": [
-  {
-   "repo": "example/labsight",
-   "ci": "success",
-   "open_prs": 1,
-   "dependabot_alerts": 0,
-   "release": "v1.1.0"
-  },
-  {
-   "repo": "example/proxmox-rolling-update",
-   "ci": "success",
-   "open_prs": 0,
-   "dependabot_alerts": 0,
-   "release": null
-  }
- ],
- "websites": [
-  {
-   "name": "example.com",
-   "state": "up",
-   "http_code": 200,
-   "response_ms": 103,
-   "cert_days_left": 71,
-   "missing_headers": [],
-   "ci": "success"
-  }
- ],
- "disks": [
-  {
-   "node": "pve1",
-   "model": "Samsung SSD 990 PRO 2TB",
-   "type": "nvme",
-   "used_for": "ZFS",
-   "health": "PASSED",
-   "life_left_pct": 98,
-   "used_pct": 2,
-   "temp_c": 38,
-   "spare_pct": 100,
-   "media_errors": 0,
-   "power_on_hours": 4210,
-   "unsafe_shutdowns": 12
-  },
-  {
-   "node": "pve1",
-   "model": "KIOXIA KXG80 1TB",
-   "type": "nvme",
-   "used_for": "BIOS boot",
-   "health": "PASSED",
-   "life_left_pct": 99,
-   "used_pct": 1,
-   "temp_c": 33,
-   "spare_pct": 100,
-   "media_errors": 0,
-   "power_on_hours": 10526,
-   "unsafe_shutdowns": 39
-  },
-  {
-   "node": "pve2",
-   "model": "Samsung SSD 990 PRO 2TB",
-   "type": "nvme",
-   "used_for": "BIOS boot",
-   "health": "PASSED",
-   "life_left_pct": 97,
-   "used_pct": 3,
-   "temp_c": 41,
-   "spare_pct": 100,
-   "media_errors": 0,
-   "power_on_hours": 6120,
-   "unsafe_shutdowns": 8
-  },
-  {
-   "node": "pve2",
-   "model": "Samsung SSD 990 PRO 2TB",
-   "type": "nvme",
-   "used_for": "ZFS",
-   "health": "PASSED",
-   "life_left_pct": 96,
-   "used_pct": 4,
-   "temp_c": 44,
-   "spare_pct": 100,
-   "media_errors": 0,
-   "power_on_hours": 6120,
-   "unsafe_shutdowns": 8
-  },
-  {
-   "node": "pve3",
-   "model": "Samsung SSD 990 PRO 2TB",
-   "type": "nvme",
-   "used_for": "BIOS boot",
-   "health": "PASSED",
-   "life_left_pct": 98,
-   "used_pct": 2,
-   "temp_c": 36,
-   "spare_pct": 100,
-   "media_errors": 0,
-   "power_on_hours": 5980,
-   "unsafe_shutdowns": 5
-  },
-  {
-   "node": "pve3",
-   "model": "Samsung SSD 980 PRO 2TB",
-   "type": "nvme",
-   "used_for": "ZFS",
-   "health": "PASSED",
-   "life_left_pct": 17,
-   "used_pct": 83,
-   "temp_c": 52,
-   "spare_pct": 100,
-   "media_errors": 0,
-   "power_on_hours": 21400,
-   "unsafe_shutdowns": 61
+   "guest": "docker",
+   "id": 101,
+   "name": "pre-immich-upgrade",
+   "time": 1795806587.9795108,
+   "with_ram": true
   }
  ],
  "unas": {
@@ -755,20 +781,376 @@
    }
   ]
  },
- "snapshots": [
+ "disks": [
   {
-   "guest": "homeassistant",
-   "id": 200,
-   "name": "before-2026-12",
-   "time": 1796916144.0683649,
-   "with_ram": false
+   "node": "pve1",
+   "model": "Samsung SSD 990 PRO 2TB",
+   "type": "nvme",
+   "used_for": "ZFS",
+   "health": "PASSED",
+   "life_left_pct": 98,
+   "used_pct": 2,
+   "temp_c": 38,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 4210,
+   "unsafe_shutdowns": 12
   },
   {
-   "guest": "docker",
-   "id": 101,
-   "name": "pre-immich-upgrade",
-   "time": 1795101744.0683649,
-   "with_ram": true
+   "node": "pve1",
+   "model": "KIOXIA KXG80 1TB",
+   "type": "nvme",
+   "used_for": "BIOS boot",
+   "health": "PASSED",
+   "life_left_pct": 99,
+   "used_pct": 1,
+   "temp_c": 33,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 10526,
+   "unsafe_shutdowns": 39
+  },
+  {
+   "node": "pve2",
+   "model": "Samsung SSD 990 PRO 2TB",
+   "type": "nvme",
+   "used_for": "BIOS boot",
+   "health": "PASSED",
+   "life_left_pct": 97,
+   "used_pct": 3,
+   "temp_c": 41,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 6120,
+   "unsafe_shutdowns": 8
+  },
+  {
+   "node": "pve2",
+   "model": "Samsung SSD 990 PRO 2TB",
+   "type": "nvme",
+   "used_for": "ZFS",
+   "health": "PASSED",
+   "life_left_pct": 96,
+   "used_pct": 4,
+   "temp_c": 44,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 6120,
+   "unsafe_shutdowns": 8
+  },
+  {
+   "node": "pve3",
+   "model": "Samsung SSD 990 PRO 2TB",
+   "type": "nvme",
+   "used_for": "BIOS boot",
+   "health": "PASSED",
+   "life_left_pct": 98,
+   "used_pct": 2,
+   "temp_c": 36,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 5980,
+   "unsafe_shutdowns": 5
+  },
+  {
+   "node": "pve3",
+   "model": "Samsung SSD 980 PRO 2TB",
+   "type": "nvme",
+   "used_for": "ZFS",
+   "health": "PASSED",
+   "life_left_pct": 17,
+   "used_pct": 83,
+   "temp_c": 52,
+   "spare_pct": 100,
+   "media_errors": 0,
+   "power_on_hours": 21400,
+   "unsafe_shutdowns": 61
+  }
+ ],
+ "backups": {
+  "datastores": [
+   {
+    "name": "nas",
+    "used_pct": 24
+   }
+  ],
+  "guests": [
+   {
+    "guest": "vm/100",
+    "comment": null,
+    "last_backup_hours_ago": 6.6,
+    "snapshots": 9
+   },
+   {
+    "guest": "vm/200",
+    "comment": null,
+    "last_backup_hours_ago": 7.3,
+    "snapshots": 9
+   },
+   {
+    "guest": "vm/400",
+    "comment": null,
+    "last_backup_hours_ago": 7.9,
+    "snapshots": 9
+   },
+   {
+    "guest": "ct/103",
+    "comment": null,
+    "last_backup_hours_ago": 8.6,
+    "snapshots": 9
+   },
+   {
+    "guest": "ct/104",
+    "comment": null,
+    "last_backup_hours_ago": 7.6,
+    "snapshots": 9
+   },
+   {
+    "guest": "ct/106",
+    "comment": null,
+    "last_backup_hours_ago": 7.8,
+    "snapshots": 9
+   },
+   {
+    "guest": "ct/107",
+    "comment": null,
+    "last_backup_hours_ago": 7.4,
+    "snapshots": 9
+   }
+  ]
+ },
+ "containers": [
+  {
+   "host": "docker-host",
+   "running": 8,
+   "total": 8,
+   "containers": [
+    {
+     "name": "immich_server",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "immich"
+    },
+    {
+     "name": "immich_machine_learning",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "immich"
+    },
+    {
+     "name": "immich_postgres",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "immich"
+    },
+    {
+     "name": "immich_redis",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "immich"
+    },
+    {
+     "name": "jellyfin",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "jellyfin"
+    },
+    {
+     "name": "labsight",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "labsight"
+    },
+    {
+     "name": "caddy",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": "dashboard"
+    },
+    {
+     "name": "portainer",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": null
+    }
+   ]
+  },
+  {
+   "host": "web-host",
+   "running": 1,
+   "total": 2,
+   "containers": [
+    {
+     "name": "portainer",
+     "state": "running",
+     "status": "Up 2 days",
+     "stack": null
+    },
+    {
+     "name": "test-nginx",
+     "state": "exited",
+     "status": "Exited (0) 3 hours ago",
+     "stack": "sandbox"
+    }
+   ]
+  }
+ ],
+ "network": {
+  "devices": [
+   {
+    "name": "Gateway",
+    "model": "UDM SE",
+    "state": "ONLINE",
+    "firmware": "7.6.11",
+    "update_available": false,
+    "clients": 0
+   },
+   {
+    "name": "Core Switch",
+    "model": "USW Aggregation",
+    "state": "ONLINE",
+    "firmware": "7.6.11",
+    "update_available": false,
+    "clients": 0
+   },
+   {
+    "name": "PoE Switch",
+    "model": "USW Pro XG 10 PoE",
+    "state": "ONLINE",
+    "firmware": "7.6.11",
+    "update_available": true,
+    "clients": 6
+   },
+   {
+    "name": "AP Upstairs",
+    "model": "U7 Pro",
+    "state": "ONLINE",
+    "firmware": "7.6.11",
+    "update_available": false,
+    "clients": 11
+   },
+   {
+    "name": "AP Downstairs",
+    "model": "U7 Pro",
+    "state": "ONLINE",
+    "firmware": "7.6.11",
+    "update_available": false,
+    "clients": 9
+   }
+  ],
+  "clients": 20
+ },
+ "power": {
+  "ups": [
+   {
+    "name": "Rack UPS",
+    "model": "USWDA26",
+    "online": true,
+    "on_battery": false,
+    "charging": true,
+    "battery_pct": 100,
+    "runtime_s": 3420,
+    "load_w": 140,
+    "budget_w": 1000,
+    "load_pct": 14.2,
+    "input_v": 237.6,
+    "output_v": 237.6,
+    "anomaly": 0,
+    "last_self_test": 1797534587.9786334,
+    "shutdown_minutes": 10,
+    "power_cycle_on_restore": true,
+    "battery_outlets_on": 4,
+    "surge_outlets_on": 4
+   }
+  ]
+ },
+ "home_assistant": {
+  "version": "2026.12.0",
+  "entities": 412,
+  "unavailable": 2,
+  "updates": 1
+ },
+ "services": [
+  {
+   "name": "Proxmox",
+   "group": "Infrastructure",
+   "state": "up",
+   "response_ms": 27
+  },
+  {
+   "name": "Backup Server",
+   "group": "Infrastructure",
+   "state": "up",
+   "response_ms": 8
+  },
+  {
+   "name": "UniFi",
+   "group": "Infrastructure",
+   "state": "up",
+   "response_ms": 25
+  },
+  {
+   "name": "Portainer",
+   "group": "Infrastructure",
+   "state": "up",
+   "response_ms": 18
+  },
+  {
+   "name": "Home Assistant",
+   "group": "Home",
+   "state": "up",
+   "response_ms": 8
+  },
+  {
+   "name": "Immich",
+   "group": "Media",
+   "state": "up",
+   "response_ms": 12
+  },
+  {
+   "name": "Jellyfin",
+   "group": "Media",
+   "state": "up",
+   "response_ms": 33
+  },
+  {
+   "name": "Beszel",
+   "group": "Monitoring",
+   "state": "up",
+   "response_ms": 29
+  },
+  {
+   "name": "Guacamole",
+   "group": "Access",
+   "state": "up",
+   "response_ms": 15
+  }
+ ],
+ "github": [
+  {
+   "repo": "example/labsight",
+   "ci": "success",
+   "open_prs": 1,
+   "dependabot_alerts": 0,
+   "release": "v1.1.0"
+  },
+  {
+   "repo": "example/proxmox-rolling-update",
+   "ci": "success",
+   "open_prs": 0,
+   "dependabot_alerts": 0,
+   "release": null
+  }
+ ],
+ "websites": [
+  {
+   "name": "example.com",
+   "state": "up",
+   "http_code": 200,
+   "response_ms": 44,
+   "cert_days_left": 71,
+   "missing_headers": [],
+   "ci": "success"
   }
  ]
 }

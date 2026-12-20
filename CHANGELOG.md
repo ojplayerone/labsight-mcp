@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-20
+
+### Added
+- Diagnostic tools (need Labsight 1.18.0+): `ha_status` (HA manager, resources, rules), `replication_status` (every job with timing and last error), `recent_tasks` (last 24 h with `upid`), `task_log` (status and last lines of one task), `network_events` (UniFi event log by name: Wi-Fi connects, drops, roams, wired port changes; off unless Labsight's `api.network_events` is on).
+- All of them are read-only and audited like the other tools; nothing new can change the lab.
+
+### Changed
+- `compute_status` stays compact: the new HA, replication and task detail have their own tools.
+
 ## [0.5.0] - 2026-12-12
 
 ### Changed

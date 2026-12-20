@@ -26,6 +26,11 @@ EXPECTED_TOOLS = {
     "service_status",
     "github_status",
     "disk_health",
+    "ha_status",
+    "replication_status",
+    "recent_tasks",
+    "task_log",
+    "network_events",
 }
 
 
@@ -83,7 +88,7 @@ async def test_container_problems_only():
 
 async def test_every_tool_runs():
     srv = build_server(labsight())
-    for name in EXPECTED_TOOLS:
+    for name in EXPECTED_TOOLS - {"task_log", "network_events"}:  # need Labsight's detail endpoints (below)
         await call(srv, name)
 
 
@@ -147,7 +152,8 @@ async def test_failed_tool_calls_are_audited():
 async def test_tool_schemas_survive_tracking():
     server = build_server(labsight())
     tools = {t.name: t for t in await server.list_tools()}
-    assert len(tools) == 11
+    assert len(tools) == len(EXPECTED_TOOLS)
+    assert "upid" in tools["task_log"].input_schema["required"]
     assert "only_problems" in tools["disk_health"].input_schema["properties"]
     assert "older_than_hours" in tools["backup_status"].input_schema["properties"]
     assert tools["list_alerts"].input_schema["properties"]["level"]["enum"] == ["all", "critical", "warning", "info"]
@@ -177,3 +183,81 @@ async def test_backups_include_snapshots_and_guest_rates():
     assert {"cpu_pct", "mem_pct", "netin_bps", "diskwrite_bps"} <= set(g)
     old = build_server(labsight(body={k: v for k, v in SUMMARY.items() if k != "snapshots"}))
     assert "snapshots" not in await call(old, "backup_status")
+
+
+# ---------------------------------------------------------------- 0.6.0 diagnostic tools
+async def test_ha_status():
+    out = await call(build_server(labsight()), "ha_status")
+    ha = out["ha"]
+    assert ha["quorum"] == "OK" and ha["lrm"] and ha["services"]
+
+
+async def test_replication_status_filters():
+    s = build_server(labsight())
+    allj = await call(s, "replication_status")
+    assert allj["count"] == len(SUMMARY["compute"]["replication"])
+    bad = await call(s, "replication_status", only_problems=True)
+    assert bad["count"] == 0
+
+
+async def test_recent_tasks_and_filters():
+    s = build_server(labsight())
+    out = await call(s, "recent_tasks")
+    assert out["count"] and out["tasks"][0]["upid"].startswith("UPID:")
+    vz = await call(s, "recent_tasks", task_type="vzdump")
+    assert vz["tasks"] and all(t["type"] == "vzdump" for t in vz["tasks"])
+
+
+async def test_compute_status_stays_compact():
+    out = await call(build_server(labsight()), "compute_status")
+    assert "recent_tasks" not in out["compute"] and "ha" not in out["compute"]
+
+
+async def test_task_log_calls_detail_endpoint():
+    seen: list = []
+    log = {"node": "pve1", "type": "vzdump", "status": "stopped", "exitstatus": "OK", "lines": ["TASK OK"]}
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json=log)
+
+    client = LabsightClient("http://dashboard:8000", TOKEN, transport=httpx.MockTransport(handler))
+    upid = SUMMARY["compute"]["recent_tasks"][0]["upid"]
+    out = await call(build_server(client), "task_log", upid=upid, lines=50)
+    assert out["lines"] == ["TASK OK"]
+    req = seen[0]
+    assert req.url.path == "/api/v1/task-log" and req.url.params["upid"] == upid
+    assert req.headers["authorization"] == f"Bearer {TOKEN}"
+
+
+async def test_task_log_rejects_non_upid():
+    async with Client(build_server(labsight())) as c:
+        res = await c.call_tool("task_log", {"upid": "../../etc/passwd"})
+        assert res.is_error
+
+
+async def test_task_log_old_labsight_says_so():
+    async with Client(build_server(labsight(status=404, body={"detail": "not found"}))) as c:
+        res = await c.call_tool("task_log", {"upid": "UPID:pve1:00000001:00A1B2C3:00000001:vzdump:100:root@pam:"})
+        assert res.is_error and "1.18.0" in res.content[0].text
+
+
+async def test_network_events_passes_filters():
+    seen: list = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json={"hours": 6, "match": "doorbell", "total": 1, "events": [
+            {"time": 1, "key": "CLIENT_DISCONNECTED_WIRELESS_2", "text": "Doorbell disconnected from Cameras."}]})
+
+    client = LabsightClient("http://dashboard:8000", TOKEN, transport=httpx.MockTransport(handler))
+    out = await call(build_server(client), "network_events", hours=6, match="doorbell", limit=1000)
+    assert out["events"][0]["key"] == "CLIENT_DISCONNECTED_WIRELESS_2"
+    q = seen[0].url.params
+    assert seen[0].url.path == "/api/v1/network-events" and q["match"] == "doorbell" and q["limit"] == "500"
+
+
+async def test_network_events_off_is_explained():
+    async with Client(build_server(labsight(status=404, body={"detail": "off"}))) as c:
+        res = await c.call_tool("network_events", {})
+        assert res.is_error and "network_events" in res.content[0].text

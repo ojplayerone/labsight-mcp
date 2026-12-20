@@ -36,6 +36,11 @@ All tools are annotated `readOnlyHint: true`, `destructiveHint: false`.
 | `pending_updates` | Everything waiting to be updated, each with a hint on how. |
 | `service_status` | Self-hosted service checks plus Home Assistant health. |
 | `github_status` | CI, open PRs, Dependabot alerts and latest release per repo. |
+| `ha_status` | Proxmox HA manager: quorum, master, fencing, each node's LRM, every HA resource and the HA rules. Labsight 1.18.0+. |
+| `replication_status` | Every replication job: minutes since the last sync, duration, next run, schedule, rate, fail count and last error (`only_problems` filter). Labsight 1.18.0+. |
+| `recent_tasks` | Proxmox tasks of the last 24 h with their `upid` (`only_failed`, `task_type`, `guest_id` filters). Labsight 1.18.0+. |
+| `task_log` | Status and last 10–300 lines of one task, by `upid`, addresses removed. Labsight 1.18.0+. |
+| `network_events` | UniFi Network event log by name (Wi-Fi connects, drops and roams with SSID/AP/signal, wired port up/down, admin access), last 0.25–72 h, text filter. No addresses. Labsight 1.18.0+ with `api.network_events: true` (off by default). |
 
 ## Security model
 
@@ -45,7 +50,7 @@ Designed for one rule: **an AI assistant should be able to look, never touch, an
 |---|---|
 | The assistant (or a prompt injection) tries to change something | There is nothing to call: no write tools. Labsight's API is read-only too, and Labsight's own connectors use read-only tokens. |
 | Prompt injection hidden in lab data (e.g. a container named "ignore previous instructions…") | Tool results are structured JSON, every string is capped at 300 characters and lists at 200 items, and the server instructions tell the model to treat values as data. With no write tools, the worst case is a misleading answer. |
-| Too much data leaves the house | Labsight's `/api/v1/summary` is curated: **no IP or MAC addresses, client lists, internal URLs, notes, tokens or camera snapshots**. UniFi Protect (alarm state, sirens, door/motion sensors, cameras) is **excluded by default**, because it would tell an outsider when the home is empty. |
+| Too much data leaves the house | Labsight's `/api/v1/summary` is curated: **no IP or MAC addresses, client lists, internal URLs, notes, tokens or camera snapshots**. UniFi Protect (alarm state, sirens, door/motion sensors, cameras) is **excluded by default**, because it would tell an outsider when the home is empty. Task logs and network events are free text from other systems: Labsight replaces IP addresses, MAC addresses and URLs in them, and renders UniFi events from names only. Network events are **off by default** (`api.network_events`), because Wi-Fi drops include cameras and doorbells. |
 | Stolen MCP token | Read-only summary only. If you expose it remotely, the Cloudflare rule below also requires the request to come from Anthropic's published IP ranges. Rotate by changing `MCP_TOKEN` and restarting. |
 | Brute force | Constant-time token compare, 0.5 s delay per failure, and after 20 failures in a minute every request gets 429 for a minute. Add Cloudflare rate limiting if remote. |
 | A compromised MCP container reaching further | It holds only a Labsight API token that reads the summary. It has no session cookie, no password, and no route to Labsight's UI actions. Labsight's own Caddy answers 404 for `/api/v1/*`, so the API is not reachable from the LAN either. |

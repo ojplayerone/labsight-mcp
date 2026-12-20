@@ -14,6 +14,7 @@ from typing import Any
 import httpx
 
 MAX_BYTES = 2 * 1024 * 1024  # a lab summary is a few KB; anything bigger is refused
+DETAIL_PATHS = ("/api/v1/task-log", "/api/v1/network-events")  # read-only, Labsight 1.18.0+
 
 
 class LabsightError(Exception):
@@ -34,7 +35,8 @@ class LabsightClient:
             raise ValueError("LABSIGHT_URL is not set")
         if len(token) < 32:
             raise ValueError("LABSIGHT_API_TOKEN is missing or shorter than 32 characters")
-        self._url = url.rstrip("/") + "/api/v1/summary"
+        self._base = url.rstrip("/")
+        self._url = self._base + "/api/v1/summary"
         self._headers = {"Authorization": f"Bearer {token}", "Accept": "application/json", "User-Agent": "labsight-mcp"}
         self._cache_seconds = cache_seconds
         self._timeout = timeout
@@ -51,12 +53,19 @@ class LabsightClient:
             self._cached, self._cached_at = data, time.monotonic()
             return data
 
-    async def _fetch(self) -> dict[str, Any]:
+    async def detail(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
+        """One of Labsight's on-demand detail endpoints (task log, network events). Not cached."""
+        if path not in DETAIL_PATHS:
+            raise LabsightError("unknown detail endpoint")
+        return await self._fetch(self._base + path, params, detail=True)
+
+    async def _fetch(self, url: str | None = None, params: dict[str, Any] | None = None,
+                     detail: bool = False) -> dict[str, Any]:
         try:
             async with httpx.AsyncClient(
                 timeout=self._timeout, transport=self._transport, follow_redirects=False
             ) as http:
-                resp = await http.get(self._url, headers=self._headers)
+                resp = await http.get(url or self._url, headers=self._headers, params=params)
         except httpx.TimeoutException:
             raise LabsightError("Labsight did not answer in time") from None
         except httpx.HTTPError as exc:
@@ -66,7 +75,16 @@ class LabsightClient:
         if resp.status_code == 403:
             raise LabsightError("Labsight refused this address (check api.from in Labsight's config.yaml)")
         if resp.status_code == 404:
+            if detail:
+                raise LabsightError("Labsight doesn't offer this (needs Labsight 1.18.0+ with the source "
+                                    "configured; network events also need api.network_events: true)")
             raise LabsightError("Labsight's API is off or too old (needs Labsight 1.6.0+ and DASH_API_TOKEN)")
+        if detail and resp.status_code in (400, 502):
+            try:
+                msg = str(resp.json().get("detail", ""))[:200]
+            except ValueError:
+                msg = ""
+            raise LabsightError(msg or f"Labsight answered HTTP {resp.status_code}")
         if resp.status_code != 200:
             raise LabsightError(f"Labsight answered HTTP {resp.status_code}")
         if len(resp.content) > MAX_BYTES:
