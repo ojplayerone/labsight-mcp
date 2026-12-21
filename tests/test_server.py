@@ -31,6 +31,7 @@ EXPECTED_TOOLS = {
     "recent_tasks",
     "task_log",
     "network_events",
+    "topology",
 }
 
 
@@ -88,7 +89,7 @@ async def test_container_problems_only():
 
 async def test_every_tool_runs():
     srv = build_server(labsight())
-    for name in EXPECTED_TOOLS - {"task_log", "network_events"}:  # need Labsight's detail endpoints (below)
+    for name in EXPECTED_TOOLS - {"task_log", "network_events", "topology"}:  # need Labsight's detail endpoints (below)
         await call(srv, name)
 
 
@@ -270,3 +271,35 @@ async def test_network_events_off_is_explained():
     async with Client(build_server(labsight(status=404, body={"detail": "off"}))) as c:
         res = await c.call_tool("network_events", {})
         assert res.is_error and "network_events" in res.content[0].text
+
+
+# ---------------------------------------------------------------- 0.7.0 topology
+MAPS = json.loads((Path(__file__).parent / "topology.json").read_text())  # recorded from Labsight's demo mode
+
+
+def maps(seen: list) -> LabsightClient:
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json=MAPS[request.url.params["layer"]])
+
+    return LabsightClient("http://dashboard:8000", TOKEN, transport=httpx.MockTransport(handler))
+
+
+async def test_topology_layers():
+    seen: list = []
+    server = build_server(maps(seen))
+    net = await call(server, "topology")
+    assert seen[0].url.path == "/api/v1/topology" and net["layer"] == "network"
+    assert any(e["status"] == "blocked" for e in net["links"]) and "as_of_seconds_ago" in net
+    power = await call(server, "topology", layer="power")
+    ups = {n["name"] for n in power["nodes"] if n["type"] == "ups"}
+    assert ups and any(n.get("under") in ups for n in power["nodes"])
+
+
+async def test_topology_errors():
+    seen: list = []
+    async with Client(build_server(maps(seen))) as c:
+        assert (await c.call_tool("topology", {"layer": "secrets"})).is_error and not seen
+    async with Client(build_server(labsight(status=404, body={"detail": "Not Found"}))) as c:
+        res = await c.call_tool("topology", {})
+        assert res.is_error and "1.23.0" in res.content[0].text

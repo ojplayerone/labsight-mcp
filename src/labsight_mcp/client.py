@@ -14,7 +14,7 @@ from typing import Any
 import httpx
 
 MAX_BYTES = 2 * 1024 * 1024  # a lab summary is a few KB; anything bigger is refused
-DETAIL_PATHS = ("/api/v1/task-log", "/api/v1/network-events")  # read-only, Labsight 1.18.0+
+DETAIL_PATHS = ("/api/v1/task-log", "/api/v1/network-events", "/api/v1/topology")  # read-only, Labsight 1.18.0+
 
 
 class LabsightError(Exception):
@@ -54,7 +54,7 @@ class LabsightClient:
             return data
 
     async def detail(self, path: str, params: dict[str, Any]) -> dict[str, Any]:
-        """One of Labsight's on-demand detail endpoints (task log, network events). Not cached."""
+        """One of Labsight's on-demand detail endpoints (task log, network events, topology). Not cached."""
         if path not in DETAIL_PATHS:
             raise LabsightError("unknown detail endpoint")
         return await self._fetch(self._base + path, params, detail=True)
@@ -79,7 +79,7 @@ class LabsightClient:
             if detail:
                 raise LabsightError(
                     "Labsight doesn't offer this (needs Labsight 1.18.0+ with the source "
-                    "configured; network events also need api.network_events: true)"
+                    "configured; topology needs 1.23.0+; network events also need api.network_events: true)"
                 )
             raise LabsightError("Labsight's API is off or too old (needs Labsight 1.6.0+ and DASH_API_TOKEN)")
         if detail and resp.status_code in (400, 502):

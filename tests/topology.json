@@ -1,0 +1,495 @@
+{
+ "network": {
+  "layer": "network",
+  "layers": [
+   "network",
+   "compute",
+   "storage",
+   "power"
+  ],
+  "ok": true,
+  "error": null,
+  "age_seconds": 0,
+  "summary": "11 devices · 26 clients",
+  "nodes": [
+   {
+    "name": "Gateway",
+    "type": "gateway",
+    "state": "online",
+    "health": "ok",
+    "model": "UDM SE"
+   },
+   {
+    "name": "Core Switch",
+    "type": "switch",
+    "under": "Gateway",
+    "state": "online",
+    "health": "ok",
+    "model": "USW Aggregation"
+   },
+   {
+    "name": "PoE Switch",
+    "type": "switch",
+    "under": "Core Switch",
+    "state": "online",
+    "health": "ok",
+    "model": "USW Pro XG 10 PoE",
+    "clients": 1
+   },
+   {
+    "name": "AP Upstairs",
+    "type": "ap",
+    "under": "PoE Switch",
+    "state": "online",
+    "health": "ok",
+    "model": "U7 Pro",
+    "clients": 10
+   },
+   {
+    "name": "AP Downstairs",
+    "type": "ap",
+    "under": "PoE Switch",
+    "state": "online",
+    "health": "ok",
+    "model": "U7 Pro",
+    "clients": 10
+   },
+   {
+    "name": "USW Flex 2.5G 5 Upstairs Desk",
+    "type": "switch",
+    "under": "PoE Switch",
+    "state": "online",
+    "health": "ok",
+    "model": "USW Flex 2.5G 5",
+    "clients": 2
+   },
+   {
+    "name": "pve1",
+    "type": "proxmox",
+    "under": "PoE Switch",
+    "state": "online",
+    "health": "ok",
+    "clients": 1
+   },
+   {
+    "name": "pve2",
+    "type": "proxmox",
+    "under": "PoE Switch",
+    "state": "online",
+    "health": "ok",
+    "clients": 1
+   },
+   {
+    "name": "pve3",
+    "type": "proxmox",
+    "under": "PoE Switch",
+    "state": "online",
+    "health": "ok",
+    "clients": 1
+   },
+   {
+    "name": "Desktop PC",
+    "type": "pc",
+    "under": "Core Switch",
+    "state": "online",
+    "health": "ok"
+   },
+   {
+    "name": "Main NAS",
+    "type": "nas",
+    "under": "Core Switch",
+    "state": "online",
+    "health": "ok"
+   }
+  ],
+  "links": [
+   {
+    "from": "Gateway",
+    "to": "Core Switch",
+    "from_port": 11,
+    "to_port": 1,
+    "speed_mbps": 10000,
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "Core Switch",
+    "to": "PoE Switch",
+    "from_port": 2,
+    "to_port": 9,
+    "speed_mbps": 10000,
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "PoE Switch",
+    "to": "AP Upstairs",
+    "from_port": 5,
+    "to_port": 1,
+    "speed_mbps": 2500,
+    "poe_w": 12.5,
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "PoE Switch",
+    "to": "AP Downstairs",
+    "from_port": 6,
+    "to_port": 1,
+    "speed_mbps": 2500,
+    "poe_w": 13.2,
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "PoE Switch",
+    "to": "USW Flex 2.5G 5 Upstairs Desk",
+    "from_port": 8,
+    "to_port": 5,
+    "speed_mbps": 100,
+    "possible_mbps": 2500,
+    "poe_w": 14.6,
+    "kind": "wired",
+    "status": "slow"
+   },
+   {
+    "from": "PoE Switch",
+    "to": "pve1",
+    "from_port": 1,
+    "speed_mbps": 2500,
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "PoE Switch",
+    "to": "pve2",
+    "from_port": 2,
+    "speed_mbps": 2500,
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "PoE Switch",
+    "to": "pve3",
+    "from_port": 3,
+    "speed_mbps": 2500,
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "Core Switch",
+    "to": "Desktop PC",
+    "from_port": 7,
+    "speed_mbps": 10000,
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "Core Switch",
+    "to": "Main NAS",
+    "from_port": 3,
+    "speed_mbps": 10000,
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "Core Switch",
+    "to": "Main NAS",
+    "from_port": 4,
+    "speed_mbps": 10000,
+    "kind": "wired",
+    "status": "ok",
+    "extra": true
+   },
+   {
+    "from": "Core Switch",
+    "to": "PoE Switch",
+    "from_port": 5,
+    "to_port": 10,
+    "speed_mbps": 10000,
+    "kind": "wired",
+    "status": "blocked",
+    "extra": true
+   }
+  ],
+  "groups": [],
+  "problems": [
+   {
+    "level": "crit",
+    "text": "Core Switch to PoE Switch: blocked by spanning tree"
+   },
+   {
+    "level": "warn",
+    "text": "PoE Switch to USW Flex 2.5G 5 Upstairs Desk: running at 100M, the ports can do 2.5G"
+   }
+  ],
+  "notes": []
+ },
+ "power": {
+  "layer": "power",
+  "layers": [
+   "network",
+   "compute",
+   "storage",
+   "power"
+  ],
+  "ok": true,
+  "error": null,
+  "age_seconds": 0,
+  "summary": "2 UPS · 10 devices · 140 W measured",
+  "nodes": [
+   {
+    "name": "Mains",
+    "type": "mains",
+    "state": "on",
+    "health": "ok"
+   },
+   {
+    "name": "Rack UPS",
+    "type": "ups",
+    "under": "Mains",
+    "state": "on mains",
+    "health": "ok",
+    "model": "100% · 57 min",
+    "info": {
+     "Battery": "100%",
+     "Runtime left": "57 min",
+     "Load": "140 W of 1000 W",
+     "Input": "237.6 V",
+     "Last self-test": "3 d ago"
+    }
+   },
+   {
+    "name": "Gateway",
+    "type": "gateway",
+    "under": "Rack UPS",
+    "state": "online",
+    "health": "ok",
+    "model": "UDM SE",
+    "info": {
+     "Powered by": "Battery"
+    }
+   },
+   {
+    "name": "Core Switch",
+    "type": "switch",
+    "under": "Rack UPS",
+    "state": "online",
+    "health": "ok",
+    "model": "USW Aggregation",
+    "info": {
+     "Powered by": "Battery"
+    }
+   },
+   {
+    "name": "PoE Switch",
+    "type": "switch",
+    "under": "Rack UPS",
+    "state": "online",
+    "health": "ok",
+    "model": "USW Pro XG 10 PoE",
+    "info": {
+     "Powered by": "Battery"
+    }
+   },
+   {
+    "name": "Main NAS",
+    "type": "nas",
+    "under": "Rack UPS",
+    "state": "online",
+    "health": "ok",
+    "info": {
+     "Powered by": "Battery"
+    }
+   },
+   {
+    "name": "Server UPS",
+    "type": "ups",
+    "under": "Mains",
+    "state": "not monitored",
+    "health": "off",
+    "model": "not monitored",
+    "info": {
+     "Battery and load": "Labsight can't read this UPS"
+    }
+   },
+   {
+    "name": "pve1",
+    "type": "proxmox",
+    "under": "Server UPS",
+    "state": "online",
+    "health": "ok",
+    "info": {
+     "Powered by": "Battery"
+    }
+   },
+   {
+    "name": "pve2",
+    "type": "proxmox",
+    "under": "Server UPS",
+    "state": "online",
+    "health": "ok",
+    "info": {
+     "Powered by": "Battery"
+    }
+   },
+   {
+    "name": "pve3",
+    "type": "proxmox",
+    "under": "Server UPS",
+    "state": "online",
+    "health": "ok",
+    "info": {
+     "Powered by": "Battery"
+    }
+   },
+   {
+    "name": "AP Upstairs",
+    "type": "ap",
+    "under": "PoE Switch",
+    "state": "online",
+    "health": "ok",
+    "model": "U7 Pro",
+    "info": {
+     "Powered by": "PoE"
+    }
+   },
+   {
+    "name": "AP Downstairs",
+    "type": "ap",
+    "under": "PoE Switch",
+    "state": "online",
+    "health": "ok",
+    "model": "U7 Pro",
+    "info": {
+     "Powered by": "PoE"
+    }
+   },
+   {
+    "name": "USW Flex 2.5G 5 Upstairs Desk",
+    "type": "switch",
+    "under": "PoE Switch",
+    "state": "online",
+    "health": "ok",
+    "model": "USW Flex 2.5G 5",
+    "info": {
+     "Powered by": "PoE"
+    }
+   }
+  ],
+  "links": [
+   {
+    "from": "Mains",
+    "to": "Rack UPS",
+    "kind": "wired",
+    "status": "ok",
+    "label": "140 W"
+   },
+   {
+    "from": "Rack UPS",
+    "to": "Gateway",
+    "kind": "wired",
+    "status": "ok",
+    "label": "outlet 1"
+   },
+   {
+    "from": "Rack UPS",
+    "to": "Core Switch",
+    "kind": "wired",
+    "status": "ok",
+    "label": "outlet 2"
+   },
+   {
+    "from": "Rack UPS",
+    "to": "PoE Switch",
+    "kind": "wired",
+    "status": "ok",
+    "label": "outlet 3"
+   },
+   {
+    "from": "Rack UPS",
+    "to": "Main NAS",
+    "kind": "wired",
+    "status": "ok",
+    "label": "outlet 4"
+   },
+   {
+    "from": "Mains",
+    "to": "Server UPS",
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "Server UPS",
+    "to": "pve1",
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "Server UPS",
+    "to": "pve2",
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "Server UPS",
+    "to": "pve3",
+    "kind": "wired",
+    "status": "ok"
+   },
+   {
+    "from": "PoE Switch",
+    "to": "AP Upstairs",
+    "kind": "wired",
+    "status": "ok",
+    "label": "PoE · 12.5 W"
+   },
+   {
+    "from": "PoE Switch",
+    "to": "AP Downstairs",
+    "kind": "wired",
+    "status": "ok",
+    "label": "PoE · 13.2 W"
+   },
+   {
+    "from": "PoE Switch",
+    "to": "USW Flex 2.5G 5 Upstairs Desk",
+    "kind": "wired",
+    "status": "ok",
+    "label": "PoE · 14.6 W"
+   }
+  ],
+  "groups": [
+   {
+    "on": "Rack UPS",
+    "label": "Other outlets",
+    "count": 4,
+    "members": [
+     {
+      "name": "Outlet 5",
+      "detail": "surge only · on"
+     },
+     {
+      "name": "Outlet 6",
+      "detail": "surge only · on"
+     },
+     {
+      "name": "Outlet 7",
+      "detail": "surge only · on"
+     },
+     {
+      "name": "Outlet 8",
+      "detail": "surge only · on"
+     }
+    ]
+   },
+   {
+    "on": "Mains",
+    "label": "No known UPS",
+    "count": 1
+   }
+  ],
+  "problems": [],
+  "notes": []
+ }
+}
