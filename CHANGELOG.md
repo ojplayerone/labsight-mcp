@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-21
+
+### Added
+- `topology` tool (needs Labsight 1.23.0+): one layer of the lab map per call. `network` (devices, ports, speeds, PoE, blocked or slow links), `compute`, `storage` or `power`. For questions like "what goes down if this switch fails?". Names only, no addresses; phones, cameras and other clients are just a count per device.
+
 ## [0.6.0] - 2026-12-20
 
 ### Added
