@@ -1,0 +1,42 @@
+name: Tidy branches
+
+# Deletes branches that are fully merged into main, after every push to main.
+# Branches with commits that aren't in main yet (work in progress, open
+# Dependabot updates) are never touched. main itself is protected anyway.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tidy-branches
+  cancel-in-progress: false
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write          # delete merged branches
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Delete merged branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git for-each-ref --format='%(refname:lstrip=3)' refs/remotes/origin |
+          while read -r branch; do
+            case "$branch" in main|HEAD) continue ;; esac
+            if git merge-base --is-ancestor "origin/$branch" origin/main; then
+              echo "Deleting merged branch: $branch"
+              gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$branch" || echo "Could not delete $branch"
+            fi
+          done

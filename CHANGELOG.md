@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+### Changed
+- Releases: pushing a version tag (`v1.2.3`) builds the image and then creates the GitHub release from that version's CHANGELOG section. A tag with a hyphen (`v1.2.3-rc1`) is a prerelease and doesn't move `latest`. Publishing a release by hand still works.
+- CI runs on every branch push, so changes are tested before they are merged; merged branches are deleted automatically.
 
 ## [0.7.0] - 2026-12-21
 
