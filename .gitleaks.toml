@@ -1,0 +1,15 @@
+# gitleaks: the default rules, plus one narrow exception.
+# tests/history_metrics.json is recorded from Labsight's demo mode. Its metric keys
+# ("key": "disk/pve1/nvme0n1/temp") look like API keys to the generic rule. Only that rule,
+# only that file and only values shaped like metric paths are skipped.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Labsight history metric keys in the recorded test fixture"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['''^tests/history_metrics\.json$''']
+regexTarget = "match"
+regexes = ['''key":\s*"[a-z]+(/[A-Za-z0-9 ._-]+){1,3}"''']
