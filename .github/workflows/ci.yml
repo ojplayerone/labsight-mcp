@@ -3,7 +3,6 @@ name: CI
 on:
   push:
     branches: ["**"]            # every branch, so a change is tested before it is merged
-    tags: ["v*"]
   pull_request:
   workflow_dispatch:
 

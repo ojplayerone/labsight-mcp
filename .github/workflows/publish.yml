@@ -3,15 +3,13 @@ name: Publish image
 # Builds the image for amd64 + arm64 and pushes it to GitHub Container Registry
 # (ghcr.io/<owner>/labsight-mcp) when a version tag (v1.2.3) is pushed, then creates the
 # GitHub release from that version's CHANGELOG section. Publishing a release by
-# hand still works too.
+# hand (with a new tag) works too: it creates the tag, which starts this same single build.
 # Tags: 1.2.3, 1.2 and latest. Nothing secret goes into the image: the app
 # reads .env from the host at runtime.
 
 on:
   push:
     tags: ["v*"]
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -54,7 +52,7 @@ jobs:
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable=${{ (github.event_name == 'release' && !github.event.release.prerelease) || (github.event_name == 'push' && !contains(github.ref_name, '-')) }}
+            type=raw,value=latest,enable=${{ github.event_name == 'push' && !contains(github.ref_name, '-') }}
             type=sha,format=short,enable=${{ github.event_name == 'workflow_dispatch' }}
           labels: |
             org.opencontainers.image.title=labsight-mcp

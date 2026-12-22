@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+### Changed
+- Releases build the image once. Creating a release on GitHub made both a tag and a "release published" event, and each started a build of the same commit; only the tag starts one now.
+- CI no longer runs again on version tags: the commit was already tested on its branch and on `main`.
+
 ## [0.8.0] - 2026-12-22
 ### Added
 - `history_metrics`, `history` and `events` tools for Labsight 2.0.0's history: "when did this start?", "how fast is the datastore growing?", "what else happened at 18:13?".
