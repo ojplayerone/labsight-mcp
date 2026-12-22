@@ -14,7 +14,14 @@ from typing import Any
 import httpx
 
 MAX_BYTES = 2 * 1024 * 1024  # a lab summary is a few KB; anything bigger is refused
-DETAIL_PATHS = ("/api/v1/task-log", "/api/v1/network-events", "/api/v1/topology")  # read-only, Labsight 1.18.0+
+DETAIL_PATHS = (  # read-only, Labsight 1.18.0+ (topology 1.23.0+, history and events 2.0.0+)
+    "/api/v1/task-log",
+    "/api/v1/network-events",
+    "/api/v1/topology",
+    "/api/v1/history/metrics",
+    "/api/v1/history",
+    "/api/v1/events",
+)
 
 
 class LabsightError(Exception):
@@ -79,7 +86,8 @@ class LabsightClient:
             if detail:
                 raise LabsightError(
                     "Labsight doesn't offer this (needs Labsight 1.18.0+ with the source "
-                    "configured; topology needs 1.23.0+; network events also need api.network_events: true)"
+                    "configured; topology needs 1.23.0+; history and events need 2.0.0+; network events also "
+                    "need api.network_events: true)"
                 )
             raise LabsightError("Labsight's API is off or too old (needs Labsight 1.6.0+ and DASH_API_TOKEN)")
         if detail and resp.status_code in (400, 502):

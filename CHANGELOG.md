@@ -3,7 +3,13 @@
 All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
-## [Unreleased]
+## [0.8.0] - 2026-12-22
+### Added
+- `history_metrics`, `history` and `events` tools for Labsight 2.0.0's history: "when did this start?", "how fast is the datastore growing?", "what else happened at 18:13?".
+  - `history` returns statistics per metric (first, last, average, min/max with times, change, trend per day and, for a rising percentage, a straight-line "days until 100 %") plus up to 200 evenly spread points, so a long range doesn't flood the conversation. `end_hours_ago` looks at an earlier window.
+  - `events` can filter by kind and text. Network and security events only appear when Labsight's machine API allows them.
+  - Older Labsight versions get a clear "needs Labsight 2.0.0+" message.
+
 ### Changed
 - Releases: pushing a version tag (`v1.2.3`) builds the image and then creates the GitHub release from that version's CHANGELOG section. A tag with a hyphen (`v1.2.3-rc1`) is a prerelease and doesn't move `latest`. Publishing a release by hand still works.
 - CI runs on every branch push, so changes are tested before they are merged; merged branches are deleted automatically.

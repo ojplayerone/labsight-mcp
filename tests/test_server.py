@@ -32,6 +32,9 @@ EXPECTED_TOOLS = {
     "task_log",
     "network_events",
     "topology",
+    "history_metrics",
+    "history",
+    "events",
 }
 
 
@@ -89,7 +92,14 @@ async def test_container_problems_only():
 
 async def test_every_tool_runs():
     srv = build_server(labsight())
-    for name in EXPECTED_TOOLS - {"task_log", "network_events", "topology"}:  # need Labsight's detail endpoints (below)
+    for name in EXPECTED_TOOLS - {
+        "task_log",
+        "network_events",
+        "topology",
+        "history_metrics",
+        "history",
+        "events",
+    }:  # need Labsight's detail endpoints (below)
         await call(srv, name)
 
 
@@ -303,3 +313,92 @@ async def test_topology_errors():
     async with Client(build_server(labsight(status=404, body={"detail": "Not Found"}))) as c:
         res = await c.call_tool("topology", {})
         assert res.is_error and "1.23.0" in res.content[0].text
+
+
+# ---------------------------------------------------------------- 0.8.0 history and events
+HERE = Path(__file__).parent
+HIST = {  # recorded from Labsight 2.0.0's demo mode
+    "/api/v1/history/metrics": json.loads((HERE / "history_metrics.json").read_text()),
+    "/api/v1/history": json.loads((HERE / "history_7d.json").read_text()),
+    "/api/v1/events": json.loads((HERE / "events_7d.json").read_text()),
+}
+
+
+def recorded(seen: list) -> LabsightClient:
+    def handler(request: httpx.Request) -> httpx.Response:
+        seen.append(request)
+        return httpx.Response(200, json=HIST[request.url.path])
+
+    return LabsightClient("http://dashboard:8000", TOKEN, transport=httpx.MockTransport(handler))
+
+
+async def test_history_metrics_and_filter():
+    seen: list = []
+    server = build_server(recorded(seen))
+    everything = await call(server, "history_metrics")
+    assert everything["count"] == len(HIST["/api/v1/history/metrics"]["metrics"])
+    assert everything["recording"]["enabled"] and everything["recording"]["recording_since_days"] > 0
+    assert set(everything["metrics"][0]) == {"key", "label", "unit", "group", "source"}
+    ups = await call(server, "history_metrics", match="UPS")
+    assert ups["count"] == 5 and all("ups" in m["key"].lower() for m in ups["metrics"])
+
+
+async def test_history_summarises_and_downsamples():
+    seen: list = []
+    keys = ["pbs/nas/used_pct", "ups/Rack UPS/load", "pve/node/pve1/cpu", "nope/missing"]
+    out = await call(build_server(recorded(seen)), "history", keys=keys, range="7d", points=20)
+    req = seen[0]
+    assert req.url.path == "/api/v1/history" and req.url.params["keys"] == ",".join(keys)
+    assert 7 * 86400 - 5 <= float(req.url.params["end"]) - float(req.url.params["start"]) <= 7 * 86400 + 5
+    pbs, ups, cpu = out["series"]
+    assert (
+        pbs["samples"] == 634
+        and len(pbs["points"]) <= 22
+        and pbs["points"][-1][0] == HIST["/api/v1/history"]["series"][0]["points"][-1][0]
+    )
+    assert pbs["min"] <= pbs["avg"] <= pbs["max"] and pbs["trend_per_day"] > 0
+    assert pbs["full_in_days_at_this_pace"] > 0  # the demo datastore grows
+    assert ups["unit"] == "W" and "full_in_days_at_this_pace" not in ups
+    assert cpu["source"] == "proxmox" and cpu["samples"] > 0
+    assert out["unknown_keys"] == ["nope/missing"] and "history_metrics" in out["hint"]
+    stats_only = await call(build_server(recorded([])), "history", keys=keys[:1], points=0)
+    assert "points" not in stats_only["series"][0]
+
+
+async def test_history_window_and_limits():
+    seen: list = []
+    server = build_server(recorded(seen))
+    await call(server, "history", keys=[f"k{i}" for i in range(20)], range="6h", end_hours_ago=18)
+    p = seen[0].url.params
+    assert len(p["keys"].split(",")) == 12 and float(p["end"]) - float(p["start"]) == 6 * 3600
+    async with Client(server) as c:
+        assert (await c.call_tool("history", {"keys": []})).is_error
+        assert (await c.call_tool("history", {"keys": ["a"], "range": "10y"})).is_error
+
+
+async def test_events_filters():
+    seen: list = []
+    server = build_server(recorded(seen))
+    out = await call(server, "events", range="7d", kinds=["backup", "migration"], match="")
+    assert seen[0].url.path == "/api/v1/events" and seen[0].url.params["kinds"] == "backup,migration"
+    assert out["count"] == len(out["events"]) and all("hours_ago" in e for e in out["events"])
+    hit = await call(server, "events", range="7d", match="github", limit=2)
+    assert seen[1].url.params["limit"] == "500" and 0 < hit["count"] <= 2
+    assert all("github" in e["text"].lower() for e in hit["events"])
+    async with Client(server) as c:
+        assert (await c.call_tool("events", {"kinds": ["passwords"]})).is_error
+
+
+async def test_history_needs_labsight_2():
+    async with Client(build_server(labsight(status=404, body={"detail": "Not Found"}))) as c:
+        for tool, args in (("history_metrics", {}), ("history", {"keys": ["a"]}), ("events", {})):
+            res = await c.call_tool(tool, args)
+            assert res.is_error and "2.0.0" in res.content[0].text, tool
+
+
+async def test_history_switched_off():
+    off = {"enabled": False, "metrics": [], "events": [], "status": None}
+    out = await call(build_server(labsight(body=off)), "events")
+    assert out["enabled"] is False and "switched off" in out["note"]
+    out = await call(build_server(labsight(body=off)), "history_metrics")
+    assert out["enabled"] is False

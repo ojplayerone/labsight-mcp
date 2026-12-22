@@ -42,6 +42,9 @@ All tools are annotated `readOnlyHint: true`, `destructiveHint: false`.
 | `task_log` | Status and last 10–300 lines of one task, by `upid`, addresses removed. Labsight 1.18.0+. |
 | `network_events` | UniFi Network event log by name (Wi-Fi connects, drops and roams with SSID/AP/signal, wired port up/down, admin access), last 0.25–72 h, text filter. No addresses. Labsight 1.18.0+ with `api.network_events: true` (off by default). |
 | `topology` | How the lab fits together, one layer per call: `network` (ports, speeds, PoE, slow or blocked links), `compute`, `storage`, `power`. Names only; clients are a count per device. Labsight 1.23.0+ |
+| `history_metrics` | Which metrics have history and their keys (Proxmox node/guest metrics from Proxmox's own records, everything else recorded by Labsight), with a text filter and since when Labsight has been recording. Labsight 2.0.0+. |
+| `history` | 1–12 metrics over 1 h to 2 y (`end_hours_ago` moves the window back): first, last, average, min and max with times, change, trend per day, "days until 100 % at this pace" for a rising percentage, and up to 200 points. Labsight 2.0.0+. |
+| `events` | The event timeline, newest first: alerts raised and cleared, backups, migrations, power, updates; UniFi network and Protect security events only if Labsight's `api.network_events` / `api.include_security` allow them (`kinds`, text filter). Labsight 2.0.0+. |
 
 ## Security model
 
