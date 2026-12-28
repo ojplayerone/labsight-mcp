@@ -4,7 +4,10 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [0.8.1] - 2026-12-28
 ### Changed
+- MCP Python SDK 2.3.0 → 2.4.1, container image on Python 3.15. No change in the tools.
 - Releases build the image once. Creating a release on GitHub made both a tag and a "release published" event, and each started a build of the same commit; only the tag starts one now.
 - CI no longer runs again on version tags: the commit was already tested on its branch and on `main`.
 
