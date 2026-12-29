@@ -5,7 +5,13 @@
 
 https://{$MCP_HOST}:8444 {
 	# Certificate from Caddy's own local CA (trust its root on LAN clients, or let a tunnel verify it).
-	tls internal
+	# Six days instead of Caddy's 12 hours: after a renewal, a browser can keep using the old certificate for a while and
+	# show a date error until the page is reloaded. This way the old one is still valid then.
+	tls {
+		issuer internal {
+			lifetime 6d
+		}
+	}
 
 	# Only LAN / VPN addresses, plus a tunnel connector running on the LAN.
 	@outside not remote_ip {$MCP_ALLOWED_NETS}
